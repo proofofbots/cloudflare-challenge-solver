@@ -61,7 +61,7 @@ pub fn solve(options: &Options) -> Result<Outcome, Error> {
   initialise_engine(options.v8_flags.as_deref());
   // Embedded mode (local patch, see VENDORED.md): route player hosts through
   // curl and Cloudflare hosts through wreq (see transport::HybridTransport).
-  let mut hybrid_options;
+  let hybrid_options;
   let options = if options.embedded && options.transport.is_none() {
     let mut owned = options.clone();
     owned.transport = Some(Arc::new(transport::HybridTransport::new(options.proxy.clone())));

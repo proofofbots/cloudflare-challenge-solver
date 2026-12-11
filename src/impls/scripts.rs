@@ -105,12 +105,12 @@ fn drain_script_queue<'s>(scope: &mut v8::PinScope<'s, '_>, realm: RealmId) {
   });
 }
 
-/// ES module support (local patch, see VENDORED.md): modules are compiled
-/// with `compile_module` and instantiated through a resolve callback that
-/// fetches each dependency with a blocking curl subprocess (the callback is
-/// synchronous; module graphs on player pages are small and public).
-/// Compiled modules are cached per (realm, url); `import.meta.url` comes
-/// from the ScriptOrigin resource name.
+// ES module support (local patch, see VENDORED.md): modules are compiled
+// with `compile_module` and instantiated through a resolve callback that
+// fetches each dependency with a blocking curl subprocess (the callback is
+// synchronous; module graphs on player pages are small and public).
+// Compiled modules are cached per (realm, url); `import.meta.url` comes
+// from the ScriptOrigin resource name.
 thread_local! {
   static MODULE_CACHE: RefCell<HashMap<(RealmId, String), v8::Global<v8::Module>>> = RefCell::new(HashMap::new());
   static MODULE_URLS: RefCell<HashMap<i32, String>> = RefCell::new(HashMap::new());

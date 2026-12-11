@@ -347,7 +347,7 @@ impl crate::http::Transport for HybridTransport {
             if let Some(body) = &request.body {
               builder = builder.body(body.clone());
             }
-            let mut response = builder.send().await.map_err(|error| error.to_string())?;
+            let response = builder.send().await.map_err(|error| error.to_string())?;
             let status = response.status().as_u16();
             let headers: Vec<(String, String)> = response.headers().iter().map(|(name, value)| (name.as_str().to_ascii_lowercase(), value.to_str().unwrap_or_default().to_string())).collect();
             let bytes = response.bytes().await.map_err(|error| error.to_string())?;

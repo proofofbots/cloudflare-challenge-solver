@@ -35,6 +35,24 @@ jobs:
           name: cf-solve-linux-x86_64
           path: cf-solve-linux-x86_64.tar.gz
 
+  linux-arm64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libclang-dev clang cmake pkg-config libssl-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build cf-solve
+        run: cargo build --release --bin cf-solve
+      - name: Package
+        run: tar -czf cf-solve-linux-aarch64.tar.gz -C target/release cf-solve
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cf-solve-linux-aarch64
+          path: cf-solve-linux-aarch64.tar.gz
+
   windows:
     runs-on: windows-latest
     steps:
@@ -50,10 +68,11 @@ jobs:
           name: cf-solve-windows-x86_64
           path: cf-solve-windows-x86_64.zip
 
-# NOTE: no Android/Termux build � rusty_v8 publishes no aarch64-linux-android
-# prebuilt for v152.x (404), and a from-source V8 build is out of scope here.
+# NOTE: no native Android build - rusty_v8 publishes no aarch64-linux-android
+# prebuilt for v152.x (404). The linux-aarch64 build above covers Termux
+# Ubuntu proot guests, which run glibc binaries.
   release:
-    needs: [linux, windows]
+    needs: [linux, linux-arm64, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

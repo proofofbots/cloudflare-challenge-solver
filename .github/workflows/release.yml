@@ -78,8 +78,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
+      - name: List downloaded assets
+        run: ls -la
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
-          files: "*.tar.gz *.zip"
+          files: |
+            *.tar.gz
+            *.zip
           fail_on_unmatched_files: true

@@ -1,0 +1,105 @@
+name: release
+
+on:
+  push:
+    tags: ["easyproxy-*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to create or update
+        required: true
+        default: easyproxy-1
+
+permissions:
+  contents: write
+
+env:
+  CARGO_BUILD_JOBS: 2
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libclang-dev clang cmake pkg-config libssl-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build cf-solve
+        run: cargo build --release --bin cf-solve
+      - name: Package
+        run: tar -czf cf-solve-linux-x86_64.tar.gz -C target/release cf-solve
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cf-solve-linux-x86_64
+          path: cf-solve-linux-x86_64.tar.gz
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build cf-solve
+        run: cargo build --release --bin cf-solve
+      - name: Package
+        shell: powershell
+        run: Compress-Archive target/release/cf-solve.exe cf-solve-windows-x86_64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cf-solve-windows-x86_64
+          path: cf-solve-windows-x86_64.zip
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-26 ndk;26.1.10909125"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Resolve the NDK toolchain
+        run: |
+          set -e
+          NDK="${ANDROID_NDK_HOME:-}"
+          if [ -z "$NDK" ] || [ ! -d "$NDK" ]; then
+            NDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}/ndk/26.1.10909125"
+          fi
+          if [ ! -d "$NDK" ]; then
+            echo "NDK 26.1.10909125 not found (ANDROID_NDK_HOME=$ANDROID_NDK_HOME)" >&2
+            exit 1
+          fi
+          BIN_DIR="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          {
+            echo "ANDROID_NDK_HOME=$NDK"
+            echo "CC_aarch64_linux_android=$BIN_DIR/aarch64-linux-android26-clang"
+            echo "CXX_aarch64_linux_android=$BIN_DIR/aarch64-linux-android26-clang++"
+            echo "AR_aarch64_linux_android=$BIN_DIR/llvm-ar"
+            echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$BIN_DIR/aarch64-linux-android26-clang"
+            echo "CMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake"
+            echo "ANDROID_ABI=arm64-v8a"
+            echo "ANDROID_PLATFORM=26"
+          } >> "$GITHUB_ENV"
+      - name: Build cf-solve
+        run: cargo build --release --bin cf-solve --target aarch64-linux-android
+      - name: Package
+        run: tar -czf cf-solve-android-aarch64.tar.gz -C target/aarch64-linux-android/release cf-solve
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cf-solve-android-aarch64
+          path: cf-solve-android-aarch64.tar.gz
+
+  release:
+    needs: [linux, windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          files: "*.tar.gz *.zip"
+          fail_on_unmatched_files: true

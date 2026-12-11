@@ -97,9 +97,15 @@ pub mod zone {
   static WRAPPED: AtomicBool = AtomicBool::new(false);
   static PROCESS_ZONE: OnceLock<String> = OnceLock::new();
 
+  #[cfg(target_os = "linux")]
   #[repr(C, align(16))]
   struct UnicodeStringStorage([u8; 128]);
 
+  // The -Wl,--wrap link flag exists only on Linux (see build.rs); on other
+  // platforms the wrap entry points are not referenced and ICU symbols use
+  // different names, so the extern block is Linux-only and zones stay
+  // process-wide there (first claim wins, see claim()).
+  #[cfg(target_os = "linux")]
   unsafe extern "C" {
     #[link_name = "__real__ZN6icu_788TimeZone13createDefaultEv"]
     fn real_create_default() -> *mut c_void;
@@ -109,10 +115,14 @@ pub mod zone {
     fn unicode_string_new(this: *mut c_void, text: *const u16, length: i32);
     #[link_name = "_ZN6icu_7813UnicodeStringD1Ev"]
     fn unicode_string_drop(this: *mut c_void);
+  }
+
+  unsafe extern "C" {
     #[link_name = "ucal_getDefaultTimeZone_78"]
     fn ucal_get_default_time_zone(result: *mut u16, capacity: i32, status: *mut i32) -> i32;
   }
 
+  #[cfg(target_os = "linux")]
   #[unsafe(no_mangle)]
   pub extern "C" fn __wrap__ZN6icu_788TimeZone13createDefaultEv() -> *mut c_void {
     WRAPPED.store(true, Ordering::Relaxed);
@@ -123,6 +133,7 @@ pub mod zone {
     }
   }
 
+  #[cfg(target_os = "linux")]
   unsafe fn create(id: &[u16]) -> *mut c_void {
     let mut storage = MaybeUninit::<UnicodeStringStorage>::uninit();
     let text = storage.as_mut_ptr().cast::<c_void>();

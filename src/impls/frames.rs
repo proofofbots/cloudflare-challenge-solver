@@ -20,6 +20,32 @@ pub struct ViewData {
   pub frame: Option<NodeId>,
 }
 
+thread_local! {
+  /// Embedded mode (local patch, see VENDORED.md): same-site frames (the
+  /// player iframe) load as real documents instead of blank realms.
+  static EMBEDDED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+pub fn set_embedded(on: bool) {
+  EMBEDDED.with(|flag| flag.set(on));
+}
+
+fn embedded_mode() -> bool {
+  EMBEDDED.with(|flag| flag.get())
+}
+
+fn same_site_as_parent(parent: RealmId, url: &str) -> bool {
+  let parent_url = with(|host| host.realms[parent as usize].url.clone());
+  crate::net::same_site(&parent_url, url)
+}
+
+thread_local! {
+  /// Nodes with a frame navigation already in flight (local patch): insertion
+  /// steps can call frame_connected several times for one static iframe
+  /// before the async response assigns its realm, spawning duplicate realms.
+  static CONNECTING: RefCell<std::collections::HashSet<NodeId>> = RefCell::new(std::collections::HashSet::new());
+}
+
 pub fn isolated_host(url: &str) -> bool {
   url.starts_with("https://challenges.cloudflare.com/")
 }
@@ -43,7 +69,11 @@ pub fn frame_connected<'s>(scope: &mut v8::PinScope<'s, '_>, node: NodeId) {
   let url = frame_url(node);
   host::log(format!("frame connected parent {parent} src {:?}", url.as_deref().map(|url| &url[..url.len().min(100)])));
   match url {
-    Some(url) if isolated_host(&url) => navigate_isolated(scope, node, parent, url),
+    Some(url) if isolated_host(&url) => navigate_frame(scope, node, parent, url, true),
+    Some(url) if embedded_mode() => {
+      let cross_origin = !same_site_as_parent(parent, &url);
+      navigate_frame(scope, node, parent, url, cross_origin);
+    }
     _ => {
       let srcdoc = dom(|dom| dom.attr(node, "srcdoc").map(str::to_string));
       let realm = crate::impls::window::create_realm(scope, RealmKind::Blank, "about:blank", Some(parent), Some(node), "blank");
@@ -97,10 +127,27 @@ pub fn blank_document_for(doc: NodeId) {
   });
 }
 
-fn navigate_isolated<'s>(scope: &mut v8::PinScope<'s, '_>, node: NodeId, parent: RealmId, url: String) {
+fn navigate_frame<'s>(scope: &mut v8::PinScope<'s, '_>, node: NodeId, parent: RealmId, url: String, cross_origin: bool) {
+  // Embedded mode (local patch): player pages recreate the same iframe in a
+  // watchdog loop when a check fails; reuse the live realm for that URL
+  // instead of spawning (and leaking) a fresh one every retry.
+  if embedded_mode() {
+    let existing = with(|host| host.realms.iter().enumerate().rev().find(|(_, realm)| realm.kind == RealmKind::Frame && !realm.closed && realm.url == url).map(|(index, _)| index as RealmId));
+    if let Some(existing) = existing {
+      dom_mut(|dom| dom.node_mut(node).element_mut().unwrap().frame = Some(existing));
+      with(|host| host.realms[existing as usize].frame_element = Some(node));
+      host::log(format!("frame reused {} realm {}", &url[..url.len().min(80)], existing));
+      crate::impls::scripts::fire_element_event(scope, node, "load");
+      return;
+    }
+  }
+  if !CONNECTING.with(|connecting| connecting.borrow_mut().insert(node)) {
+    host::log(format!("frame connect already in flight for node {node}, skipping duplicate"));
+    return;
+  }
   crate::impls::scripts::delay_load(parent);
   let referrer = with(|host| host.realms[parent as usize].url.clone());
-  host::log(format!("isolated frame {}", &url[..url.len().min(110)]));
+  host::log(format!("frame {} cross_origin={}", &url[..url.len().min(110)], cross_origin));
   let _ = scope;
   let request = Request { method: "GET".into(), url: url.clone(), headers: Vec::new(), body: None, context: "iframe", kind: "document", referrer: Some(referrer.clone()) };
   let requested_at = host::host_now();
@@ -108,18 +155,20 @@ fn navigate_isolated<'s>(scope: &mut v8::PinScope<'s, '_>, node: NodeId, parent:
     request,
     Box::new(move |scope, response| match response {
       Ok(response) => {
+        CONNECTING.with(|connecting| connecting.borrow_mut().remove(&node));
         let html = String::from_utf8_lossy(&response.body).into_owned();
         let realm = crate::impls::window::create_realm(scope, RealmKind::Frame, &url, Some(parent), Some(node), "iframe");
         host::set_nav_start(realm, requested_at);
         with(|host| {
           host.realms[realm as usize].referrer = referrer.clone();
-          host.realms[realm as usize].cross_origin_parent = true;
+          host.realms[realm as usize].cross_origin_parent = cross_origin;
         });
         dom_mut(|dom| dom.node_mut(node).element_mut().unwrap().frame = Some(realm));
         crate::impls::performance::document_response(realm, &response);
         crate::impls::scripts::load_document(scope, realm, &html);
       }
       Err(error) => {
+        CONNECTING.with(|connecting| connecting.borrow_mut().remove(&node));
         host::log(format!("frame load failed: {error}"));
         crate::impls::scripts::release_load(scope, parent);
       }
@@ -151,7 +200,8 @@ pub fn frame_src_changed<'s>(scope: &mut v8::PinScope<'s, '_>, node: NodeId) {
   let existing = dom(|dom| dom.node(node).element().and_then(|element| element.frame));
   if let Some(realm) = existing {
     let kind = with(|host| host.realms[realm as usize].kind);
-    if kind == RealmKind::Blank && frame_url(node).map(|url| isolated_host(&url)).unwrap_or(false) {
+    let reactivate = frame_url(node).map(|url| isolated_host(&url) || embedded_mode()).unwrap_or(false);
+    if kind == RealmKind::Blank && reactivate {
       with(|host| host.realms[realm as usize].closed = true);
       dom_mut(|dom| dom.node_mut(node).element_mut().unwrap().frame = None);
       frame_connected(scope, node);

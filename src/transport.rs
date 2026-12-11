@@ -300,6 +300,116 @@ pub fn start(allowed: Vec<String>, proxy: Option<String>, session: Arc<crate::se
   sender
 }
 
+/// Embedded mode only (local patch, see VENDORED.md): Cloudflare challenge
+/// hosts go through wreq with the full Chrome header set; every other host
+/// goes through a curl subprocess with a minimal header set. Several player
+/// origins (filemars.net) refuse wreq's TLS fingerprint and any browser-only
+/// headers sent over a non-browser TLS stack, while plain curl passes.
+pub struct HybridTransport {
+  client: wreq::Client,
+  proxy: Option<String>,
+  counter: std::sync::atomic::AtomicU64,
+}
+
+impl HybridTransport {
+  pub fn new(proxy: Option<String>) -> HybridTransport {
+    let mut builder = wreq::Client::builder().emulation(chrome_emulation()).redirect(wreq::redirect::Policy::none()).pool_max_idle_per_host(4);
+    if let Some(proxy) = proxy.clone().and_then(|proxy| wreq::Proxy::all(proxy).ok()) {
+      builder = builder.proxy(proxy);
+    }
+    HybridTransport { client: builder.build().expect("http client"), proxy, counter: std::sync::atomic::AtomicU64::new(0) }
+  }
+}
+
+impl crate::http::Transport for HybridTransport {
+  fn dispatch(&self, request: crate::http::HttpRequest, reply: crate::http::Reply) {
+    let host = url::Url::parse(&request.url).ok().and_then(|parsed| parsed.host_str().map(str::to_string)).unwrap_or_default();
+    if host == "challenges.cloudflare.com" {
+      let client = self.client.clone();
+      std::thread::spawn(move || {
+        let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build();
+        let result = match runtime {
+          Ok(runtime) => runtime.block_on(async move {
+            let method = wreq::Method::from_bytes(request.method.as_bytes()).map_err(|error| error.to_string())?;
+            let mut builder = client.request(method, request.url.as_str());
+            let mut map = wreq::header::HeaderMap::new();
+            let mut order = wreq::header::OrigHeaderMap::new();
+            for (name, value) in &request.headers {
+              if name.eq_ignore_ascii_case("content-length") {
+                continue;
+              }
+              if let (Ok(name), Ok(value)) = (wreq::header::HeaderName::from_bytes(name.as_bytes()), wreq::header::HeaderValue::from_str(value)) {
+                order.insert(name.clone());
+                map.append(name, value);
+              }
+            }
+            builder = builder.headers(map).orig_headers(order);
+            if let Some(body) = &request.body {
+              builder = builder.body(body.clone());
+            }
+            let mut response = builder.send().await.map_err(|error| error.to_string())?;
+            let status = response.status().as_u16();
+            let headers: Vec<(String, String)> = response.headers().iter().map(|(name, value)| (name.as_str().to_ascii_lowercase(), value.to_str().unwrap_or_default().to_string())).collect();
+            let bytes = response.bytes().await.map_err(|error| error.to_string())?;
+            Ok::<crate::http::HttpResponse, String>(crate::http::HttpResponse::new(status, headers, bytes.to_vec()))
+          }),
+          Err(error) => Err(error.to_string()),
+        };
+        match result {
+          Ok(response) => reply.respond(response),
+          Err(reason) => reply.fail(reason),
+        }
+      });
+    } else {
+      let proxy = self.proxy.clone();
+      let scratch = std::env::temp_dir().join(format!("cf-hybrid-{}-{}", std::process::id(), self.counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+      std::thread::spawn(move || match run_curl(&request, &proxy, &scratch) {
+        Ok(response) => reply.respond(response),
+        Err(reason) => reply.fail(reason),
+      });
+    }
+  }
+}
+
+fn run_curl(request: &crate::http::HttpRequest, proxy: &Option<String>, scratch: &std::path::Path) -> Result<crate::http::HttpResponse, String> {
+  let dump = scratch.with_extension("headers");
+  let payload = scratch.with_extension("body");
+  let curl_bin = std::env::var("CF_CURL_BIN").unwrap_or_else(|_| "curl".to_string());
+  let mut command = std::process::Command::new(&curl_bin);
+  // No --compressed: it makes curl send Accept-Encoding, which some player
+  // WAFs (filemars.net) reject from non-browser TLS stacks.
+  command.arg("-sS").arg("--max-time").arg("25").arg("-D").arg(&dump).arg("-X").arg(&request.method);
+  if let Some(proxy) = proxy {
+    command.arg("-x").arg(proxy);
+  }
+  for (name, value) in &request.headers {
+    if matches!(name.to_ascii_lowercase().as_str(), "user-agent" | "referer" | "cookie" | "content-type" | "origin" | "authorization") {
+      // Some player WAFs (filemars.net) reject the full Chrome UA shape
+      // (with the trailing Safari token) from non-Chrome TLS stacks, while
+      // the same UA without it passes — see VENDORED.md.
+      let value = if name.eq_ignore_ascii_case("user-agent") { value.strip_suffix(" Safari/537.36").unwrap_or(value) } else { value };
+      command.arg("-H").arg(format!("{name}: {value}"));
+    }
+  }
+  if let Some(body) = &request.body {
+    std::fs::write(&payload, body).map_err(|error| error.to_string())?;
+    command.arg("--data-binary").arg(format!("@{}", payload.display()));
+  }
+  let output = command.arg(&request.url).output().map_err(|error| error.to_string())?;
+  let headers = std::fs::read_to_string(&dump).unwrap_or_default();
+  let _ = std::fs::remove_file(&dump);
+  let _ = std::fs::remove_file(&payload);
+  if !output.status.success() {
+    return Err(format!("curl {}: {}", output.status, String::from_utf8_lossy(&output.stderr).trim()));
+  }
+  let blocks: Vec<&str> = headers.split("\r\n\r\n").filter(|block| !block.trim().is_empty()).collect();
+  let block = blocks.last().copied().unwrap_or_default();
+  let mut lines = block.lines();
+  let status = lines.next().and_then(|line| line.split_whitespace().nth(1)).and_then(|code| code.parse().ok()).ok_or_else(|| format!("no status line for {}", request.url))?;
+  let pairs = lines.filter_map(|line| line.split_once(':')).map(|(name, value)| (name.trim().to_ascii_lowercase(), value.trim().to_string())).collect();
+  Ok(crate::http::HttpResponse::new(status, pairs, output.stdout))
+}
+
 pub const TLS_PROFILE: &str = "Chrome 149 (BoringSSL)";
 
 fn chrome_emulation() -> wreq::Emulation {
@@ -317,7 +427,9 @@ async fn perform(client: &wreq::Client, profile: &Profile, jar: &Arc<Mutex<Jar>>
   }
   let url = url::Url::parse(&request.url).map_err(|error| error.to_string())?;
   let host = url.host_str().unwrap_or("").to_string();
-  if !allowed.iter().any(|allowed| host == *allowed || host.ends_with(&format!(".{allowed}"))) {
+  // Embedded mode (local patch, see VENDORED.md) passes "*" so player/ad
+  // subframes on other hosts load like they would in a real browser.
+  if !allowed.iter().any(|allowed| allowed == "*" || host == *allowed || host.ends_with(&format!(".{allowed}"))) {
     return Err(format!("host not allowed for live requests: {host}"));
   }
   let headers = {
@@ -328,7 +440,9 @@ async fn perform(client: &wreq::Client, profile: &Profile, jar: &Arc<Mutex<Jar>>
     eprintln!("         {} {} headers {:?}", request.method, &request.url[..request.url.len().min(80)], headers.iter().map(|(name, value)| format!("{name}={}", &value[..value.len().min(40)])).collect::<Vec<_>>());
   }
   let method = wreq::Method::from_bytes(request.method.as_bytes()).map_err(|error| error.to_string())?;
-  let mut builder = client.request(method, url.as_str()).version(wreq::Version::HTTP_2);
+  // No forced HTTP/2 (local patch, see VENDORED.md): negotiate via ALPN like
+  // Chrome does — HTTP/1.1-only origins reset the forced-h2 handshake.
+  let mut builder = client.request(method, url.as_str());
   let mut map = wreq::header::HeaderMap::new();
   let mut order = wreq::header::OrigHeaderMap::new();
   for (name, value) in &headers {

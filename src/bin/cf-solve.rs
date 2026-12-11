@@ -2,7 +2,7 @@ use research_cf::{Error, Options, Outcome, DEFAULT_TUNNEL};
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
-const USAGE: &str = "usage: cf-solve <url> [--wait seconds] [--machine directory] [--proxy url] [--tunnel] [--seed number] [--country code] [--detect-country] [--synthetic] [--unsafe-gpu] [--clearance] [--minimal] [--rounds n] [--refresh n] [--repeat n] [--concurrency n] [--v8-flags flags]";
+const USAGE: &str = "usage: cf-solve <url> [--wait seconds] [--machine directory] [--proxy url] [--tunnel] [--seed number] [--country code] [--detect-country] [--synthetic] [--unsafe-gpu] [--embedded] [--eval-file path] [--clearance] [--minimal] [--rounds n] [--refresh n] [--repeat n] [--concurrency n] [--v8-flags flags]";
 
 fn number(arguments: &[String], name: &str) -> usize {
   arguments.iter().position(|argument| argument == name).and_then(|index| arguments.get(index + 1)).and_then(|value| value.parse().ok()).unwrap_or(1)
@@ -12,6 +12,7 @@ fn main() -> ExitCode {
   let arguments: Vec<String> = std::env::args().skip(1).collect();
   let clearance = arguments.iter().any(|argument| argument == "--clearance");
   let minimal = arguments.iter().any(|argument| argument == "--minimal");
+  let json_mode = arguments.iter().any(|argument| argument == "--json");
   let repeat = number(&arguments, "--repeat");
   let refreshes = arguments.iter().position(|argument| argument == "--refresh").and_then(|index| arguments.get(index + 1)).and_then(|value| value.parse().ok()).unwrap_or(0usize);
   let concurrency = number(&arguments, "--concurrency");
@@ -28,7 +29,21 @@ fn main() -> ExitCode {
   }
   match research_cf::solve(&options) {
     Ok(outcome) => {
-      if minimal {
+      if json_mode {
+        println!("{}", serde_json::json!({
+          "status": outcome.status,
+          "url": outcome.clearance.url,
+          "body": outcome.body,
+          "cleared": outcome.cleared,
+          "user_agent": outcome.clearance.user_agent,
+          "cookies": outcome.clearance.cookies.iter().map(|(name, value)| serde_json::json!({"name": name, "value": value})).collect::<Vec<_>>(),
+          "exit": outcome.exit.as_ref().map(|exit| serde_json::json!({"address": exit.address, "country": exit.country, "colo": exit.colo})),
+          "turnstile_token": outcome.turnstile_token,
+          "eval_result": outcome.eval_result,
+          "stream_url": outcome.stream_url,
+          "captured": outcome.captured.iter().map(|c| serde_json::json!({"method": c.method, "url": c.url, "status": c.status, "body": c.body})).collect::<Vec<_>>(),
+        }));
+      } else if minimal {
         println!("{}", outcome.status_line());
       } else if clearance {
         for (name, value) in &outcome.clearance.headers {
@@ -63,10 +78,14 @@ fn main() -> ExitCode {
       if outcome.cleared && refreshed { ExitCode::SUCCESS } else { ExitCode::FAILURE }
     }
     Err(error) => {
-      eprintln!("error {error}");
-      if let Error::Unsolved { script_errors, .. } = &error {
-        for line in script_errors.iter().take(5) {
-          eprintln!("error {}", &line[..line.len().min(400)]);
+      if json_mode {
+        eprintln!("{}", serde_json::json!({"error": error.to_string()}));
+      } else {
+        eprintln!("error {error}");
+        if let Error::Unsolved { script_errors, .. } = &error {
+          for line in script_errors.iter().take(5) {
+            eprintln!("error {}", &line[..line.len().min(400)]);
+          }
         }
       }
       ExitCode::FAILURE
@@ -150,6 +169,15 @@ fn report(outcome: &Outcome) {
   if !outcome.script_errors.is_empty() {
     eprintln!("summary script errors {}", outcome.script_errors.len());
   }
+  if let Some(token) = &outcome.turnstile_token {
+    eprintln!("summary turnstile_token {}... {} chars", &token[..token.len().min(24)], token.len());
+  }
+  if let Some(stream_url) = &outcome.stream_url {
+    eprintln!("summary stream_url {}... {} chars", &stream_url[..stream_url.len().min(24)], stream_url.len());
+  }
+  if !outcome.captured.is_empty() {
+    eprintln!("summary captured {} responses: {}", outcome.captured.len(), outcome.captured.iter().map(|c| format!("{} {} -> {}", c.method, &c.url[..c.url.len().min(80)], c.status)).collect::<Vec<_>>().join(" | "));
+  }
 }
 
 fn parse(arguments: &[String]) -> Result<Options, String> {
@@ -164,11 +192,13 @@ fn parse(arguments: &[String]) -> Result<Options, String> {
   let mut detect_country = false;
   let mut synthetic = false;
   let mut unsafe_gpu = false;
+  let mut embedded = false;
+  let mut eval_file: Option<String> = None;
   let mut index = 0;
   while index < arguments.len() {
     let argument = arguments[index].as_str();
     match argument {
-      "--wait" | "--machine" | "--proxy" | "--v8-flags" | "--seed" | "--country" | "--rounds" | "--refresh" => {
+      "--wait" | "--machine" | "--proxy" | "--v8-flags" | "--seed" | "--country" | "--rounds" | "--refresh" | "--eval-file" => {
         let value = arguments.get(index + 1).cloned().ok_or_else(|| format!("{argument} needs a value"))?;
         match argument {
           "--wait" => wait = Some(Duration::from_secs_f64(value.parse().map_err(|_| "--wait needs seconds".to_string())?)),
@@ -177,6 +207,7 @@ fn parse(arguments: &[String]) -> Result<Options, String> {
           "--seed" => seed = Some(value.parse().map_err(|_| "--seed needs a number".to_string())?),
           "--rounds" => rounds = Some(value.parse().map_err(|_| "--rounds needs a number".to_string())?),
           "--refresh" => {}
+          "--eval-file" => eval_file = Some(value),
           "--country" => country = Some(value),
           _ => v8_flags = Some(value),
         }
@@ -190,7 +221,11 @@ fn parse(arguments: &[String]) -> Result<Options, String> {
         detect_country = true;
         index += 1;
       }
-      "--clearance" | "--minimal" => {
+      "--clearance" | "--minimal" | "--json" => {
+        index += 1;
+      }
+      "--embedded" => {
+        embedded = true;
         index += 1;
       }
       "--repeat" | "--concurrency" => {
@@ -238,6 +273,13 @@ fn parse(arguments: &[String]) -> Result<Options, String> {
   }
   if detect_country {
     options = options.with_detected_country();
+  }
+  if embedded {
+    options = options.with_embedded();
+  }
+  if let Some(path) = &eval_file {
+    let content = std::fs::read_to_string(path).map_err(|error| format!("--eval-file: {error}"))?;
+    options = options.with_eval_script(content);
   }
   if unsafe_gpu {
     options = options.with_unsafe_gpu();

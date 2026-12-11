@@ -10,6 +10,10 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 struct Round {
+  eval_result: Option<String>,
+  stream_url: Option<String>,
+  turnstile_token: Option<String>,
+  captured: Vec<net::CapturedResponse>,
   status: u16,
   protocol: String,
   url: String,
@@ -55,9 +59,20 @@ pub fn solve(options: &Options) -> Result<Outcome, Error> {
     host::log(format!("identity {} {} cores {} GB {}x{} @{}x {} {:?}", identity.gpu, identity.cores, identity.memory, identity.screen.0, identity.screen.1, identity.device_pixel_ratio, identity.time_zone, identity.languages));
   }
   initialise_engine(options.v8_flags.as_deref());
+  // Embedded mode (local patch, see VENDORED.md): route player hosts through
+  // curl and Cloudflare hosts through wreq (see transport::HybridTransport).
+  let mut hybrid_options;
+  let options = if options.embedded && options.transport.is_none() {
+    let mut owned = options.clone();
+    owned.transport = Some(Arc::new(transport::HybridTransport::new(options.proxy.clone())));
+    hybrid_options = owned;
+    &hybrid_options
+  } else {
+    options
+  };
   let outgoing = match options.transport {
     Some(_) => None,
-    None => Some(transport::start(vec![host_name.clone(), "challenges.cloudflare.com".into()], options.proxy.clone(), session.clone(), options.request_timeout, options.traffic.clone())),
+    None => Some(transport::start(if options.embedded { vec!["*".into(), host_name.clone(), "challenges.cloudflare.com".into()] } else { vec![host_name.clone(), "challenges.cloudflare.com".into()] }, options.proxy.clone(), session.clone(), options.request_timeout, options.traffic.clone())),
   };
   let mut pending = Pending::Fetch;
   let mut escalated = false;
@@ -97,6 +112,10 @@ pub fn solve(options: &Options) -> Result<Outcome, Error> {
     Verdict::NotCleared
   };
   Ok(Outcome {
+    eval_result: done.eval_result.clone(),
+    stream_url: done.stream_url.clone(),
+    turnstile_token: done.turnstile_token.clone(),
+    captured: done.captured.clone(),
     status: done.status,
     protocol: done.protocol.clone(),
     location: done.headers.iter().find(|(name, _)| name.eq_ignore_ascii_case("location")).map(|(_, value)| crate::impls::location::resolve_url(&done.url, value)),
@@ -128,6 +147,7 @@ fn in_thread(session: &Arc<Session>, options: &Options, outgoing: &Option<transp
 
 fn round(options: &Options, outgoing: &Option<transport::Outgoing>, pending: Pending, started: Instant) -> Result<Round, Error> {
   let session = session::current();
+  impls::scripts::set_module_enabled(options.embedded);
   let isolate = &mut new_isolate();
   isolate.set_microtasks_policy(v8::MicrotasksPolicy::Auto);
   isolate.set_modify_code_generation_from_strings_callback(impls::trusted_types::modify_code_generation);
@@ -142,6 +162,12 @@ fn round(options: &Options, outgoing: &Option<transport::Outgoing>, pending: Pen
     (None, Some(outgoing)) => net::install(net::Backend::Live(outgoing.clone())),
     (None, None) => return Err(Error::Document("no network backend".into())),
   }
+  // Embedded mode (local patch, see VENDORED.md): record page responses and
+  // load same-site player frames so an in-page Turnstile widget can run.
+  net::set_capture(options.embedded);
+  impls::frames::set_embedded(options.embedded);
+  impls::scripts::set_module_proxy(options.proxy.clone());
+  impls::scripts::set_dynamic_import_enabled(options.embedded);
   if session.exit().is_none() {
     net::send(trace_request(), Box::new(|_scope, response| {
       if let Ok(response) = response {
@@ -167,8 +193,8 @@ fn round(options: &Options, outgoing: &Option<transport::Outgoing>, pending: Pen
         None => return Err(Error::Document(format!("no response within {:.0} ms", started.elapsed().as_secs_f64() * 1000.0))),
       };
       host::log(format!("document {} {} bytes at {:.0} ms", response.status, response.body.len(), started.elapsed().as_secs_f64() * 1000.0));
-      if !challenge_page(response.status, &response.headers, &response.body) {
-        return Ok(Round { status: response.status, protocol: response.protocol, url: response.url, headers: response.headers, body: response.body, escalated: false, failed: false, unchallenged: true, errors: Vec::new() });
+      if !challenge_page(response.status, &response.headers, &response.body) && !options.embedded {
+        return Ok(Round { eval_result: None, stream_url: None, turnstile_token: None, captured: Vec::new(), status: response.status, protocol: response.protocol, url: response.url, headers: response.headers, body: response.body, escalated: false, failed: false, unchallenged: true, errors: Vec::new() });
       }
       response
     }
@@ -179,6 +205,29 @@ fn round(options: &Options, outgoing: &Option<transport::Outgoing>, pending: Pen
   impls::performance::document_response(realm, &page);
   impls::scripts::load_document(scope, realm, &html);
   stop_if_halted(started)?;
+  let page_challenge = challenge_page(page.status, &page.headers, &page.body);
+  if options.embedded && !page_challenge {
+    if let Some(script) = &options.eval_script {
+      let eval_url = host::with(|host| host.realms[realm as usize].url.clone());
+      host::run_script(scope, realm, script, &eval_url, 0, 0);
+    }
+    let (navigated, mut turnstile_token, stream_url, _, completed, eval_result) = embedded_loop(scope, realm, deadline, started, options.eval_script.is_some())?;
+    if turnstile_token.is_none() {
+      turnstile_token = impls::interact::turnstile_token(realm);
+    }
+    if navigated.is_none() && turnstile_token.is_none() && stream_url.is_none() && eval_result.is_none() && !completed {
+      let errors = host::with(|host| host.errors.clone());
+      return Err(Error::Unsolved { elapsed: started.elapsed(), script_errors: errors });
+    }
+    let errors = host::with(|host| host.errors.clone());
+    let captured = net::take_captured();
+    let escalated = impls::trace::has_message("interactiveBegin");
+    let failed = impls::trace::has_message("fail");
+    return Ok(match navigated {
+      Some(Navigated { status, protocol, url, headers, body }) => Round { eval_result, stream_url, turnstile_token, captured, status, protocol, url, headers, body, escalated, failed, unchallenged: false, errors },
+      None => Round { eval_result, stream_url, turnstile_token, captured, status: page.status, protocol: page.protocol.clone(), url: page.url.clone(), headers: page.headers.clone(), body: page.body.clone(), escalated, failed, unchallenged: false, errors },
+    });
+  }
   let mut clicked = false;
   loop {
     runtime::run_until(scope, deadline, || (!clicked && impls::trace::has_message("interactiveBegin")) || impls::interact::navigation_done().is_some());
@@ -200,7 +249,107 @@ fn round(options: &Options, outgoing: &Option<transport::Outgoing>, pending: Pen
   let Some(Navigated { status, protocol, url, headers, body }) = impls::interact::navigation_done() else {
     return Err(Error::Unsolved { elapsed: started.elapsed(), script_errors: errors });
   };
-  Ok(Round { status, protocol, url, headers, body, escalated, failed, unchallenged: false, errors })
+  let turnstile_token = impls::interact::turnstile_token(realm);
+  let captured = net::take_captured();
+  Ok(Round { eval_result: None, stream_url: None, turnstile_token, captured, status, protocol, url, headers, body, escalated, failed, unchallenged: false, errors })
+}
+
+/// Embedded mode (local patch, see VENDORED.md): drive a normal page until
+/// its Turnstile widget completes (token appears or the page navigates, e.g.
+/// the callback submits a form) or the deadline passes. The widget iframe is
+/// a Frame realm like on a challenge page, so the same checkbox click works.
+fn embedded_loop<'s>(scope: &mut v8::PinScope<'s, '_>, realm: crate::dom::RealmId, deadline: Instant, started: Instant, eval_enabled: bool) -> Result<(Option<Navigated>, Option<String>, Option<String>, bool, bool, Option<String>), Error> {
+  let mut clicked = false;
+  let mut token: Option<String> = None;
+  let mut stream_url: Option<String> = None;
+  let mut eval_result: Option<String> = None;
+  let mut token_at: Option<Instant> = None;
+  let realm_url = host::with(|host| host.realms[realm as usize].url.clone());
+  loop {
+    stop_if_halted(started)?;
+    if let Some(navigated) = impls::interact::navigation_done() {
+      return Ok((Some(navigated), token, stream_url, clicked, token_at.is_some(), eval_result));
+    }
+    if eval_enabled && eval_result.is_none() {
+      if let Some(value) = host::run_script(scope, realm, "typeof window.__cfEvalResult === 'string' ? window.__cfEvalResult : null", &realm_url, 0, 0) {
+        if !value.is_null_or_undefined() {
+          eval_result = Some(value.to_rust_string_lossy(scope));
+          host::log(format!("embedded eval result captured ({} chars)", eval_result.as_ref().map(|text| text.len()).unwrap_or(0)));
+          if token_at.is_none() {
+            token_at = Some(Instant::now());
+          }
+        }
+      }
+    }
+    if token.is_none() {
+      token = impls::interact::turnstile_token(realm);
+      if token.is_some() && token_at.is_none() {
+        token_at = Some(Instant::now());
+        host::log("embedded turnstile token captured");
+      }
+    }
+    // Some player variants ship the signed stream URL in the page config
+    // (`_econfig`) instead of gating it behind the widget callback.
+    if stream_url.is_none() {
+      stream_url = read_stream_url(scope, realm);
+      if stream_url.is_some() && token_at.is_none() {
+        token_at = Some(Instant::now());
+        host::log("embedded stream_url read from page config");
+      }
+    }
+    // The widget's own callback may never write a token input (explicit
+    // rendering): the page's follow-up response is the completion signal.
+    if token_at.is_none() && (net::captured_has("\"ticket\"") || net::captured_has("stream_url")) {
+      token_at = Some(Instant::now());
+      host::log("embedded completion response captured");
+    }
+    if let Some(at) = token_at {
+      if at.elapsed() >= std::time::Duration::from_secs(3) {
+        return Ok((None, token, stream_url, clicked, true, eval_result));
+      }
+    }
+    if Instant::now() >= deadline {
+      return Ok((impls::interact::navigation_done(), token, stream_url, clicked, token_at.is_some(), eval_result));
+    }
+    let slice = (Instant::now() + std::time::Duration::from_millis(500)).min(deadline);
+    runtime::run_until(scope, slice, || impls::interact::navigation_done().is_some());
+    if !clicked && (impls::trace::has_message("interactiveBegin") || impls::interact::widget_checkbox_ready()) {
+      let context = host::context_of(scope, realm);
+      let scope = &mut v8::ContextScope::new(scope, context);
+      clicked = impls::interact::click_checkbox(scope);
+      if clicked {
+        host::log("embedded widget checkbox clicked");
+      }
+    }
+    std::thread::sleep(std::time::Duration::from_millis(10));
+  }
+}
+
+/// Embedded mode (local patch): read `window._econfig` from the page or any
+/// frame realm, decode it in-page (same scheme as the player pages use),
+/// and return the signed stream URL it carries, if any.
+fn read_stream_url<'s>(scope: &mut v8::PinScope<'s, '_>, page: crate::dom::RealmId) -> Option<String> {
+  const DECODE: &str = "(() => { try { const val = window._econfig; if (!val) return null; const b64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return atob(s); }; const d = b64(val); const n = Math.ceil(d.length / 4); const parts = []; let o = 0; for (let i = 0; i < 4; i++) { const p = d.slice(o, o + n); o += n; parts.push(p.slice(0, 3) + p.slice(4)); } const order = [2, 0, 3, 1]; const out = ['', '', '', '']; for (let i = 0; i < 4; i++) out[order[i]] = b64(parts[i]); return atob(out.join('')); } catch (e) { return null; } })()";
+  let realms: Vec<crate::dom::RealmId> = host::with(|host| {
+    let mut realms = vec![page];
+    realms.extend(host.realms.iter().enumerate().filter(|(_, realm)| !realm.closed).map(|(index, _)| index as crate::dom::RealmId));
+    realms
+  });
+  for realm in realms {
+    let context = host::context_of(scope, realm);
+    let scope = &mut v8::ContextScope::new(scope, context);
+    let source = crate::bindings::v8_str(scope, DECODE);
+    let Some(value) = v8::Script::compile(scope, source, None).and_then(|script| script.run(scope)) else { continue };
+    if value.is_null_or_undefined() {
+      continue;
+    }
+    let text = value.to_rust_string_lossy(scope);
+    let Ok(config) = serde_json::from_str::<serde_json::Value>(&text) else { continue };
+    if let Some(url) = config.get("stream_url_nop2p").and_then(|value| value.as_str()).filter(|value| !value.is_empty()).or_else(|| config.get("stream_url").and_then(|value| value.as_str()).filter(|value| !value.is_empty())) {
+      return Some(url.to_string());
+    }
+  }
+  None
 }
 
 fn challenge_page(status: u16, headers: &[(String, String)], body: &[u8]) -> bool {
@@ -250,6 +399,9 @@ fn isolate_with_heap(heap_mb: usize) -> v8::OwnedIsolate {
   let handle = Box::new(isolate.thread_safe_handle());
   let data = &*handle as *const v8::IsolateHandle as *mut std::ffi::c_void;
   isolate.set_slot(handle);
+  if crate::impls::scripts::module_enabled() {
+    isolate.set_host_import_module_dynamically_callback(crate::impls::scripts::dynamic_import_callback);
+  }
   isolate.add_near_heap_limit_callback(near_heap_limit, data);
   isolate
 }

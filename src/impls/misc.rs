@@ -678,6 +678,83 @@ h!(broadcast_post(scope, args, rv) {
   Ok(())
 });
 
+pub struct MessageChannelData {
+  pub port1: Option<v8::Global<v8::Object>>,
+  pub port2: Option<v8::Global<v8::Object>>,
+}
+
+pub struct PortData {
+  pub peer: Option<ObjId>,
+  pub closed: bool,
+}
+
+h!(message_channel_constructor(scope, args, rv) {
+  let realm = host::realm_of_context(scope);
+  let channel_id = host::adopt_this(scope, args.this(), Backing::Data(Box::new(MessageChannelData { port1: None, port2: None })));
+  let port1 = host::wrap_new(scope, Backing::Data(Box::new(PortData { peer: None, closed: false })), realm, "MessagePort");
+  let port2 = host::wrap_new(scope, Backing::Data(Box::new(PortData { peer: None, closed: false })), realm, "MessagePort");
+  let id1 = host::obj_id(scope, port1).unwrap_or(0);
+  let id2 = host::obj_id(scope, port2).unwrap_or(0);
+  host::data_mut::<PortData, _>(id1, |data| data.peer = Some(id2));
+  host::data_mut::<PortData, _>(id2, |data| data.peer = Some(id1));
+  host::data_mut::<MessageChannelData, _>(channel_id, |data| {
+    data.port1 = Some(v8::Global::new(scope, port1));
+    data.port2 = Some(v8::Global::new(scope, port2));
+  });
+  Ok(())
+});
+
+h!(message_channel_port1(scope, args, rv) {
+  let port = host::this_data::<MessageChannelData, _>(scope, args, |data| data.port1.clone())?;
+  match port {
+    Some(port) => rv.set(v8::Local::new(scope, &port).into()),
+    None => rv.set_null(),
+  }
+  Ok(())
+});
+
+h!(message_channel_port2(scope, args, rv) {
+  let port = host::this_data::<MessageChannelData, _>(scope, args, |data| data.port2.clone())?;
+  match port {
+    Some(port) => rv.set(v8::Local::new(scope, &port).into()),
+    None => rv.set_null(),
+  }
+  Ok(())
+});
+
+h!(port_post(scope, args, rv) {
+  let id = host::this_obj(scope, args)?;
+  let (peer, closed) = host::data_ref::<PortData, _>(id, |data| (data.peer, data.closed)).ok_or(Throw::Type("Illegal invocation".into()))?;
+  if closed {
+    return Ok(());
+  }
+  let Some(peer) = peer else { return Ok(()) };
+  let realm = with(|host| host.objects[peer as usize].realm);
+  let copy = crate::impls::frames::clone_value(scope, args.get(0), realm)?;
+  let copy = v8::Global::new(scope, copy);
+  host::queue_task(realm, Box::new(move |scope| {
+    if host::data_ref::<PortData, _>(peer, |data| data.closed).unwrap_or(true) {
+      return;
+    }
+    let stamp = crate::impls::performance::now(realm);
+    let mut event = host::EventData::new("message", false, false, true, stamp);
+    event.data = Some(copy);
+    let (event_id, _) = crate::impls::events::create_event(scope, realm, "MessageEvent", event);
+    crate::impls::events::dispatch(scope, peer, event_id);
+  }));
+  Ok(())
+});
+
+h!(port_start(scope, args, rv) {
+  let _ = host::this_obj(scope, args)?;
+  Ok(())
+});
+
+h!(port_close(scope, args, rv) {
+  host::this_data::<PortData, _>(scope, args, |data| data.closed = true)?;
+  Ok(())
+});
+
 pub fn create_traversal<'s>(scope: &mut v8::PinScope<'s, '_>, args: &v8::FunctionCallbackArguments<'s>, rv: &mut v8::ReturnValue<'s, v8::Value>, iface: &str) -> crate::bindings::Res {
   let root = arg_node(scope, args, 0, if iface == "TreeWalker" { "createTreeWalker" } else { "createNodeIterator" }, "Document")?;
   let what_to_show = if args.length() > 1 && !args.get(1).is_undefined() { arg_u32(scope, args, 1)? } else { 0xFFFFFFFF };
@@ -847,6 +924,12 @@ pub fn entries() -> Vec<Entry> {
     ("BroadcastChannel", "name", Get, broadcast_name),
     ("BroadcastChannel", "close", Method, broadcast_close),
     ("BroadcastChannel", "postMessage", Method, broadcast_post),
+    ("MessageChannel", "constructor", Construct, message_channel_constructor),
+    ("MessageChannel", "port1", Get, message_channel_port1),
+    ("MessageChannel", "port2", Get, message_channel_port2),
+    ("MessagePort", "postMessage", Method, port_post),
+    ("MessagePort", "start", Method, port_start),
+    ("MessagePort", "close", Method, port_close),
     ("DOMParser", "parseFromString", Method, dom_parser_parse),
   ]
 }

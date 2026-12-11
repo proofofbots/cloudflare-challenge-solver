@@ -21,6 +21,10 @@ pub struct Options {
   pub detect_country: bool,
   pub synthetic: bool,
   pub allow_gpu_swap: bool,
+  pub embedded: bool,
+  /// Embedded mode (local patch): script evaluated in the page realm after
+  /// load; its async result is polled from `window.__cfEvalResult`.
+  pub eval_script: Option<String>,
   pub transport: Option<Arc<dyn Transport>>,
   pub max_rounds: usize,
   pub request_timeout: Option<Duration>,
@@ -42,6 +46,8 @@ impl fmt::Debug for Options {
       .field("detect_country", &self.detect_country)
       .field("synthetic", &self.synthetic)
       .field("allow_gpu_swap", &self.allow_gpu_swap)
+      .field("embedded", &self.embedded)
+      .field("eval_script", &self.eval_script.as_ref().map(|script| script.len()))
       .field("max_rounds", &self.max_rounds)
       .field("request_timeout", &self.request_timeout)
       .field("document_wait", &self.document_wait)
@@ -54,7 +60,7 @@ impl fmt::Debug for Options {
 
 impl Options {
   pub fn new(url: impl Into<String>) -> Self {
-    Options { url: url.into(), wait: DEFAULT_WAIT, machine: None, proxy: None, v8_flags: None, seed: None, country: None, detect_country: false, synthetic: false, allow_gpu_swap: false, transport: None, max_rounds: DEFAULT_ROUNDS, request_timeout: None, document_wait: None, traffic: None, cancel: None }
+    Options { url: url.into(), wait: DEFAULT_WAIT, machine: None, proxy: None, v8_flags: None, seed: None, country: None, detect_country: false, synthetic: false, allow_gpu_swap: false, embedded: false, eval_script: None, transport: None, max_rounds: DEFAULT_ROUNDS, request_timeout: None, document_wait: None, traffic: None, cancel: None }
   }
 
   pub fn with_wait(mut self, wait: Duration) -> Self {
@@ -139,6 +145,18 @@ impl Options {
   pub fn with_unsafe_gpu(mut self) -> Self {
     self.synthetic = true;
     self.allow_gpu_swap = true;
+    self
+  }
+
+  /// Solve an embedded Turnstile widget on a normal page instead of only a
+  /// top-level Cloudflare challenge page (local patch, see VENDORED.md).
+  pub fn with_embedded(mut self) -> Self {
+    self.embedded = true;
+    self
+  }
+
+  pub fn with_eval_script(mut self, script: impl Into<String>) -> Self {
+    self.eval_script = Some(script.into());
     self
   }
 }

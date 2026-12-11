@@ -99,6 +99,18 @@ impl Clearance {
 
 #[derive(Clone, Debug)]
 pub struct Outcome {
+  /// Embedded mode only (local patch): token captured from the page's
+  /// `cf-turnstile-response` input, if the widget completed.
+  pub turnstile_token: Option<String>,
+  /// Embedded mode only (local patch): page network responses recorded
+  /// while solving, so callers can read bodies the page fetched itself.
+  pub captured: Vec<crate::net::CapturedResponse>,
+  /// Embedded mode only (local patch): signed stream URL read from the
+  /// player page's `_econfig` when the gate variant ships it server-side.
+  pub stream_url: Option<String>,
+  /// Embedded mode (local patch): async result of `Options.eval_script`,
+  /// read from `window.__cfEvalResult`.
+  pub eval_result: Option<String>,
   pub status: u16,
   pub protocol: String,
   pub location: Option<String>,

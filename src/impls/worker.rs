@@ -18,6 +18,8 @@ pub struct WorkerData {
   pub terminated: bool,
   pub url: String,
   pub threaded: bool,
+  pub module: bool,
+  pub name: String,
 }
 
 fn create_worker_realm<'s>(scope: &mut v8::PinScope<'s, '_>, owner: RealmId, url: &str, worker: ObjId) -> RealmId {
@@ -25,6 +27,7 @@ fn create_worker_realm<'s>(scope: &mut v8::PinScope<'s, '_>, owner: RealmId, url
   let global_template = bindings::template(scope, global_iface).instance_template(scope);
   let context = v8::Context::new(scope, v8::ContextOptions { global_template: Some(global_template), ..Default::default() });
   let realm = with(|host| host.realms.len() as RealmId);
+  let worker_name = host::data_ref::<WorkerData, _>(worker, |data| data.name.clone()).unwrap_or_default();
   let origin = with(|host| host.realms[owner as usize].origin.clone());
   let doc = host::dom_mut(|dom| dom.create_document(Some(realm), url, true));
   let window = host::add_object(Backing::Window(realm), realm);
@@ -32,7 +35,7 @@ fn create_worker_realm<'s>(scope: &mut v8::PinScope<'s, '_>, owner: RealmId, url
   let time_origin = host::now_epoch_ms();
   let nav_start = host::host_now();
   with(|host| {
-    host.realms.push(Realm { context: global_context, doc, window, kind: RealmKind::Worker, url: url.to_string(), origin, parent: Some(owner), frame_element: None, cross_origin_parent: false, time_origin, started: Instant::now(), nav_start, singletons: HashMap::new(), name: String::new(), closed: false, label: "worker", storage: HashMap::new(), cookies: Vec::new(), referrer: String::new() });
+    host.realms.push(Realm { context: global_context, doc, window, kind: RealmKind::Worker, url: url.to_string(), origin, parent: Some(owner), frame_element: None, cross_origin_parent: false, time_origin, started: Instant::now(), nav_start, singletons: HashMap::new(), name: worker_name, closed: false, label: "worker", storage: HashMap::new(), cookies: Vec::new(), referrer: String::new() });
     host.misc.entry("worker-owners").or_insert_with(|| Box::new(Vec::<(RealmId, ObjId)>::new())).downcast_mut::<Vec<(RealmId, ObjId)>>().unwrap().push((realm, worker));
   });
   let scope = &mut v8::ContextScope::new(scope, context);
@@ -73,13 +76,17 @@ fn deliver_to_worker(realm: RealmId, data: v8::Global<v8::Value>) {
 }
 
 fn start<'s>(scope: &mut v8::PinScope<'s, '_>, worker: ObjId, source: String) {
-  let Some((owner, url, terminated)) = host::data_ref::<WorkerData, _>(worker, |data| (data.owner, data.url.clone(), data.terminated)) else { return };
+  let Some((owner, url, terminated, module)) = host::data_ref::<WorkerData, _>(worker, |data| (data.owner, data.url.clone(), data.terminated, data.module)) else { return };
   if terminated {
     return;
   }
   let realm = create_worker_realm(scope, owner, &url, worker);
   host::log(format!("worker started realm {realm} {} bytes", source.len()));
-  host::run_script(scope, realm, &source, &url, 0, 0);
+  if module {
+    crate::impls::scripts::load_and_evaluate_module(scope, realm, &url, Some(source));
+  } else {
+    host::run_script(scope, realm, &source, &url, 0, 0);
+  }
   let inbox = host::data_mut::<WorkerData, _>(worker, |data| {
     data.realm = Some(realm);
     std::mem::take(&mut data.inbox)
@@ -107,7 +114,18 @@ h!(worker_constructor(scope, args, rv) {
   if blob.is_none() && !resolved.starts_with("http") {
     return Err(Throw::Dom("SecurityError", format!("Failed to construct 'Worker': Script at '{resolved}' cannot be accessed from origin '{}'.", with(|host| host.realms[owner as usize].origin.clone()))));
   }
-  let id = host::adopt_this(scope, args.this(), Backing::Data(Box::new(WorkerData { owner, realm: None, inbox: Vec::new(), terminated: false, url: resolved.clone(), threaded: false })));
+  // Only embedded mode may inspect the options object: on challenge pages
+  // the precursor wraps options in anti-tamper proxies that fail the solve
+  // when a host reads properties it does not expect.
+  let (module, worker_name) = if crate::impls::scripts::module_enabled() {
+    let options = args.get(1).to_object(scope);
+    let module = options.and_then(|options| get_prop(scope, options, "type")).map(|value| value.to_rust_string_lossy(scope) == "module").unwrap_or(false);
+    let worker_name = options.and_then(|options| get_prop(scope, options, "name")).map(|value| value.to_rust_string_lossy(scope)).unwrap_or_default();
+    (module, worker_name)
+  } else {
+    (false, String::new())
+  };
+  let id = host::adopt_this(scope, args.this(), Backing::Data(Box::new(WorkerData { owner, realm: None, inbox: Vec::new(), terminated: false, url: resolved.clone(), threaded: false, module, name: worker_name })));
   host::log(format!("worker created {}", &resolved[..resolved.len().min(90)]));
   match blob {
     Some((bytes, _)) => {
@@ -131,7 +149,8 @@ h!(worker_constructor(scope, args, rv) {
                 std::mem::take(&mut data.inbox)
               })
               .unwrap_or_default();
-              crate::impls::worker_thread::spawn(id, url, origin, isolated, source, outgoing);
+              let (is_module, worker_name) = host::data_ref::<WorkerData, _>(id, |data| (data.module, data.name.clone())).unwrap_or((false, String::new()));
+              crate::impls::worker_thread::spawn(id, url, origin, isolated, is_module, worker_name, source, outgoing);
               for message in queued {
                 let local = v8::Local::new(scope, &message);
                 if let Some(bytes) = crate::impls::worker_thread::serialize(scope, local) {

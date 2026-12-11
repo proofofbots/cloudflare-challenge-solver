@@ -35,6 +35,35 @@ pub enum Event {
   WorkerMessage(crate::dom::ObjId, Vec<u8>),
 }
 
+/// One recorded response, embedded mode only (local patch, see VENDORED.md):
+/// the page's own fetch/XHR bodies, which the JS realm would otherwise keep
+/// to itself.
+#[derive(Clone, Debug)]
+pub struct CapturedResponse {
+  pub method: String,
+  pub url: String,
+  pub status: u16,
+  pub body: String,
+}
+
+thread_local! {
+  static CAPTURE: RefCell<Vec<CapturedResponse>> = const { RefCell::new(Vec::new()) };
+  static CAPTURE_ON: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+pub fn set_capture(on: bool) {
+  CAPTURE_ON.with(|flag| flag.set(on));
+  CAPTURE.with(|captured| captured.borrow_mut().clear());
+}
+
+pub fn take_captured() -> Vec<CapturedResponse> {
+  CAPTURE.with(|captured| std::mem::take(&mut *captured.borrow_mut()))
+}
+
+pub fn captured_has(needle: &str) -> bool {
+  CAPTURE.with(|captured| captured.borrow().iter().any(|response| response.body.contains(needle)))
+}
+
 pub type Continuation = Box<dyn for<'s, 'i> FnOnce(&mut v8::PinScope<'s, 'i>, Result<Response, String>)>;
 
 pub struct Sent {
@@ -178,7 +207,7 @@ fn follow(request: Request, hop: usize, then: Continuation) {
   );
 }
 
-fn same_site(from: &str, to: &str) -> bool {
+pub fn same_site(from: &str, to: &str) -> bool {
   let host = |url: &str| url::Url::parse(url).ok().and_then(|url| url.host_str().map(str::to_string));
   match (host(from), host(to)) {
     (Some(from), Some(to)) => from == to || from.ends_with(&format!(".{to}")) || to.ends_with(&format!(".{from}")),
@@ -245,6 +274,10 @@ pub fn continuation(id: u64, response: &Result<Response, String>) -> Option<Cont
         net.sent[index].status = Some(response.status);
         net.sent[index].response_bytes = response.body.len();
         net.sent[index].response = Some(ResponseMeta { status: response.status, headers: response.headers.clone(), protocol: response.protocol.clone(), encoded_size: response.encoded_size, decoded_size: response.body.len() });
+        if CAPTURE_ON.with(|flag| flag.get()) && response.body.len() <= 1_000_000 && !matches!(net.sent[index].request.kind, "document" | "script" | "iframe") {
+          let sent = &net.sent[index].request;
+          CAPTURE.with(|captured| captured.borrow_mut().push(CapturedResponse { method: sent.method.clone(), url: sent.url.clone(), status: response.status, body: String::from_utf8_lossy(&response.body).into_owned() }));
+        }
       }
     }
     net.pending.remove(&id)

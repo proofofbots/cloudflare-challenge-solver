@@ -152,8 +152,47 @@ fn cross_page<'s>(scope: &mut v8::PinScope<'s, '_>, page: RealmId) {
   }
 }
 
+fn latest_frame() -> Option<RealmId> {
+  with(|host| host.realms.iter().enumerate().rev().find(|(_, realm)| realm.kind == host::RealmKind::Frame && !realm.closed).map(|(index, _)| index as RealmId))
+}
+
+/// Embedded mode (local patch): a widget frame with a visible checkbox exists.
+pub fn widget_checkbox_ready() -> bool {
+  latest_frame().map(|frame| {
+    let doc = with(|host| host.realms[frame as usize].doc);
+    find_checkbox(doc).is_some()
+  }).unwrap_or(false)
+}
+
+/// Embedded mode (local patch): non-empty `cf-turnstile-response` value in
+/// the page document (or any frame document: a widget in a player frame
+/// hands its token to that frame), i.e. the widget completed.
+pub fn turnstile_token(page: RealmId) -> Option<String> {
+  let docs: Vec<NodeId> = with(|host| {
+    let mut docs = vec![host.realms[page as usize].doc];
+    docs.extend(host.realms.iter().filter(|realm| !realm.closed).map(|realm| realm.doc));
+    docs
+  });
+  for doc in docs {
+    let found = dom(|dom| {
+      for id in dom.descendants(doc) {
+        if dom.node(id).is_html("input") && dom.attr(id, "name").map(|name| name.eq_ignore_ascii_case("cf-turnstile-response")).unwrap_or(false) {
+          if let Some(value) = dom.node(id).element().and_then(|element| element.value.clone()).filter(|value| !value.is_empty()).or_else(|| dom.attr(id, "value").map(str::to_string).filter(|value| !value.is_empty())) {
+            return Some(value);
+          }
+        }
+      }
+      None
+    });
+    if found.is_some() {
+      return found;
+    }
+  }
+  None
+}
+
 pub fn click_checkbox<'s>(scope: &mut v8::PinScope<'s, '_>) -> bool {
-  let frame = with(|host| host.realms.iter().enumerate().rev().find(|(_, realm)| realm.kind == host::RealmKind::Frame && !realm.closed).map(|(index, _)| index as RealmId));
+  let frame = latest_frame();
   let Some(frame) = frame else { return false };
   let doc = with(|host| host.realms[frame as usize].doc);
   let Some(input) = find_checkbox(doc) else {

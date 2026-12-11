@@ -94,7 +94,7 @@ pub fn terminate(worker: ObjId) {
   }
 }
 
-pub fn spawn(worker: ObjId, url: String, origin: String, isolated: bool, source: String, backend: net::Backend) {
+pub fn spawn(worker: ObjId, url: String, origin: String, isolated: bool, module: bool, name: String, source: String, backend: net::Backend) {
   let session = crate::session::current();
   let (to_worker, inbox) = channel::<ToWorker>();
   let to_owner = net::response_sender();
@@ -104,15 +104,19 @@ pub fn spawn(worker: ObjId, url: String, origin: String, isolated: bool, source:
     .stack_size(16 * 1024 * 1024)
     .spawn(move || {
       crate::session::enter(session);
-      run(worker, url, origin, isolated, source, backend, to_owner, inbox)
+      run(worker, url, origin, isolated, module, name, source, backend, to_owner, inbox)
     })
     .expect("worker thread");
 }
 
 #[allow(clippy::too_many_arguments)]
-fn run(worker: ObjId, url: String, origin: String, isolated: bool, source: String, backend: net::Backend, to_owner: Sender<Event>, inbox: Receiver<ToWorker>) {
+fn run(worker: ObjId, url: String, origin: String, isolated: bool, module: bool, name: String, source: String, backend: net::Backend, to_owner: Sender<Event>, inbox: Receiver<ToWorker>) {
   LINK.with(|link| *link.borrow_mut() = Some((to_owner, worker)));
   let begun = Instant::now();
+  if module {
+    crate::impls::scripts::set_module_enabled(true);
+    crate::impls::scripts::set_dynamic_import_enabled(true);
+  }
   let isolate = &mut crate::solve::new_isolate();
   isolate.set_microtasks_policy(v8::MicrotasksPolicy::Auto);
   isolate.set_modify_code_generation_from_strings_callback(crate::impls::trusted_types::modify_code_generation);
@@ -121,12 +125,16 @@ fn run(worker: ObjId, url: String, origin: String, isolated: bool, source: Strin
   let scope = &mut v8::ContextScope::new(scope, bootstrap);
   net::response_sender_new();
   net::install(backend);
-  let realm = create_realm(scope, &url, &origin, isolated);
+  let realm = create_realm(scope, &url, &origin, isolated, &name);
   let created = begun.elapsed().as_secs_f64() * 1000.0;
   if let Ok(directory) = std::env::var("CF_DUMP_WORKERS") {
     let _ = std::fs::write(format!("{directory}/worker-{worker}.js"), &source);
   }
-  host::run_script(scope, realm, &source, &url, 0, 0);
+  if module {
+    crate::impls::scripts::load_and_evaluate_module(scope, realm, &url, Some(source));
+  } else {
+    host::run_script(scope, realm, &source, &url, 0, 0);
+  }
   host::log(format!("worker thread {worker} ready: realm {created:.1} ms, script {:.1} ms", begun.elapsed().as_secs_f64() * 1000.0));
   loop {
     loop {
@@ -181,7 +189,7 @@ fn deliver(realm: RealmId, bytes: Vec<u8>) {
   );
 }
 
-fn create_realm<'s>(scope: &mut v8::PinScope<'s, '_>, url: &str, origin: &str, isolated: bool) -> RealmId {
+fn create_realm<'s>(scope: &mut v8::PinScope<'s, '_>, url: &str, origin: &str, isolated: bool, name: &str) -> RealmId {
   let global_iface = bindings::iface_id("DedicatedWorkerGlobalScope").expect("DedicatedWorkerGlobalScope interface");
   let global_template = bindings::template(scope, global_iface).instance_template(scope);
   let context = v8::Context::new(scope, v8::ContextOptions { global_template: Some(global_template), ..Default::default() });
@@ -192,7 +200,7 @@ fn create_realm<'s>(scope: &mut v8::PinScope<'s, '_>, url: &str, origin: &str, i
   let time_origin = host::now_epoch_ms();
   let nav_start = host::host_now();
   with(|host| {
-    host.realms.push(Realm { context: global_context, doc, window, kind: RealmKind::Worker, url: url.to_string(), origin: origin.to_string(), parent: None, frame_element: None, cross_origin_parent: false, time_origin, started: Instant::now(), nav_start, singletons: HashMap::new(), name: String::new(), closed: false, label: "worker", storage: HashMap::new(), cookies: Vec::new(), referrer: String::new() });
+    host.realms.push(Realm { context: global_context, doc, window, kind: RealmKind::Worker, url: url.to_string(), origin: origin.to_string(), parent: None, frame_element: None, cross_origin_parent: false, time_origin, started: Instant::now(), nav_start, singletons: HashMap::new(), name: name.to_string(), closed: false, label: "worker", storage: HashMap::new(), cookies: Vec::new(), referrer: String::new() });
     host.misc.insert("worker-isolated", Box::new(isolated));
   });
   let scope = &mut v8::ContextScope::new(scope, context);

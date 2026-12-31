@@ -1,0 +1,1814 @@
+{
+  "meta": {
+    "collectedAt": "2026-12-30T04:35:46.685Z",
+    "href": "http://localhost:8765/?run=probe",
+    "origin": "http://localhost:8765",
+    "secureContext": true,
+    "crossOriginIsolated": false,
+    "dpr": 3.5
+  },
+  "navigator": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "appVersion": "5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "appName": "Netscape",
+    "appCodeName": "Mozilla",
+    "product": "Gecko",
+    "productSub": "20030107",
+    "vendor": "Google Inc.",
+    "vendorSub": "",
+    "platform": "Linux armv81",
+    "language": "en-US",
+    "languages": [
+      "en-US",
+      "en"
+    ],
+    "hardwareConcurrency": 8,
+    "deviceMemory": 8,
+    "maxTouchPoints": 5,
+    "pdfViewerEnabled": false,
+    "cookieEnabled": true,
+    "onLine": true,
+    "doNotTrack": null,
+    "webdriver": false,
+    "javaEnabled": false,
+    "cpuPerformance": 3,
+    "globalPrivacyControl": false,
+    "touch": {
+      "ontouchstart": true,
+      "touchEvent": true,
+      "pointerEvent": true
+    }
+  },
+  "uaData": {
+    "brands": [
+      {
+        "brand": "Not-A.Brand",
+        "version": "99"
+      },
+      {
+        "brand": "Google Chrome",
+        "version": "157"
+      },
+      {
+        "brand": "Chromium",
+        "version": "157"
+      }
+    ],
+    "mobile": true,
+    "platform": "Android",
+    "highEntropy": {
+      "architecture": "",
+      "bitness": "",
+      "brands": [
+        {
+          "brand": "Not-A.Brand",
+          "version": "99"
+        },
+        {
+          "brand": "Google Chrome",
+          "version": "157"
+        },
+        {
+          "brand": "Chromium",
+          "version": "157"
+        }
+      ],
+      "formFactors": [
+        "Mobile"
+      ],
+      "fullVersionList": [
+        {
+          "brand": "Not-A.Brand",
+          "version": "99.0.0.0"
+        },
+        {
+          "brand": "Google Chrome",
+          "version": "157.0.8103.14"
+        },
+        {
+          "brand": "Chromium",
+          "version": "157.0.8103.14"
+        }
+      ],
+      "mobile": true,
+      "model": "V2458A",
+      "platform": "Android",
+      "platformVersion": "16.0.0",
+      "uaFullVersion": "157.0.8103.14",
+      "wow64": false
+    }
+  },
+  "screen": {
+    "width": 361,
+    "height": 801,
+    "availWidth": 361,
+    "availHeight": 741,
+    "colorDepth": 24,
+    "pixelDepth": 24,
+    "isExtended": false,
+    "orientation": {
+      "type": "portrait-primary",
+      "angle": 0
+    }
+  },
+  "window": {
+    "innerWidth": 360,
+    "innerHeight": 684,
+    "outerWidth": 361,
+    "outerHeight": 801,
+    "devicePixelRatio": 3.5,
+    "screenX": 0,
+    "screenY": 0,
+    "screenLeft": 0,
+    "screenTop": 0,
+    "visualViewport": {
+      "width": 360,
+      "height": 684,
+      "scale": 1,
+      "offsetLeft": 0,
+      "offsetTop": 0
+    }
+  },
+  "intl": {
+    "locale": "en-US",
+    "calendar": "gregory",
+    "numberingSystem": "latn",
+    "timeZone": "Asia/Shanghai",
+    "year": "numeric",
+    "month": "numeric",
+    "day": "numeric",
+    "timeZoneOffset": -480,
+    "dateTimeString": "Wed Dec 30 2026 12:35:46 GMT+0800 (China Standard Time)"
+  },
+  "mediaFeatures": {
+    "prefers-color-scheme: dark": false,
+    "prefers-color-scheme: light": true,
+    "prefers-reduced-motion: reduce": false,
+    "prefers-reduced-transparency: reduce": false,
+    "prefers-contrast: more": false,
+    "inverted-colors: inverted": false,
+    "forced-colors: active": false,
+    "pointer: coarse": true,
+    "pointer: fine": false,
+    "hover: hover": false,
+    "hover: none": true,
+    "any-pointer: coarse": true,
+    "any-pointer: fine": true,
+    "any-hover: hover": false,
+    "any-hover: none": true,
+    "color-gamut: srgb": true,
+    "color-gamut: p3": false,
+    "color-gamut: rec2020": false,
+    "dynamic-range: standard": true,
+    "dynamic-range: high": true,
+    "video-dynamic-range: standard": false,
+    "video-dynamic-range: high": false,
+    "display-mode: browser": true,
+    "display-mode: standalone": false,
+    "update: fast": true,
+    "prefers-color-scheme": "light",
+    "color-gamut": "srgb",
+    "dynamic-range": "high"
+  },
+  "webgl": {
+    "webgl": {
+      "contextAttributes": {
+        "alpha": true,
+        "antialias": true,
+        "depth": true,
+        "desynchronized": false,
+        "failIfMajorPerformanceCaveat": false,
+        "powerPreference": "default",
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "stencil": false,
+        "xrCompatible": false
+      },
+      "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+      "shadingLanguageVersion": "WebGL GLSL ES 1.0 (OpenGL ES GLSL ES 1.0 Chromium)",
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "unmaskedVendor": "Google Inc. (ARM)",
+      "unmaskedRenderer": "ANGLE (ARM, Mali-G925-Immortalis MC12, OpenGL ES 3.2)",
+      "extensions": [
+        "ANGLE_instanced_arrays",
+        "EXT_blend_minmax",
+        "EXT_clip_control",
+        "EXT_color_buffer_half_float",
+        "EXT_float_blend",
+        "EXT_polygon_offset_clamp",
+        "EXT_texture_filter_anisotropic",
+        "EXT_sRGB",
+        "OES_element_index_uint",
+        "OES_fbo_render_mipmap",
+        "OES_standard_derivatives",
+        "OES_texture_float",
+        "OES_texture_float_linear",
+        "OES_texture_half_float",
+        "OES_texture_half_float_linear",
+        "OES_vertex_array_object",
+        "WEBGL_color_buffer_float",
+        "WEBGL_compressed_texture_astc",
+        "WEBGL_compressed_texture_etc",
+        "WEBGL_compressed_texture_etc1",
+        "WEBGL_debug_renderer_info",
+        "WEBGL_debug_shaders",
+        "WEBGL_depth_texture",
+        "WEBGL_lose_context",
+        "WEBGL_multi_draw"
+      ],
+      "parameters": {
+        "2849": 1,
+        "2884": false,
+        "2885": 1029,
+        "2886": 2305,
+        "2928": {
+          "float32": [
+            0,
+            1
+          ]
+        },
+        "2929": false,
+        "2930": true,
+        "2931": 1,
+        "2932": 513,
+        "2960": false,
+        "2961": 0,
+        "2962": 519,
+        "2963": 4294967295,
+        "2964": 7680,
+        "2965": 7680,
+        "2966": 7680,
+        "2967": 0,
+        "2968": 4294967295,
+        "2978": {
+          "int32": [
+            0,
+            0,
+            300,
+            150
+          ]
+        },
+        "3024": true,
+        "3042": false,
+        "3088": {
+          "int32": [
+            0,
+            0,
+            300,
+            150
+          ]
+        },
+        "3089": false,
+        "3106": {
+          "float32": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "3107": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "3317": 4,
+        "3333": 4,
+        "3379": 8192,
+        "3386": {
+          "int32": [
+            16384,
+            16384
+          ]
+        },
+        "3408": 4,
+        "3410": 8,
+        "3411": 8,
+        "3412": 8,
+        "3413": 8,
+        "3414": 24,
+        "3415": 0,
+        "7936": "WebKit",
+        "7937": "WebKit WebGL",
+        "7938": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+        "10752": 0,
+        "32773": {
+          "float32": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "32777": 32774,
+        "32823": false,
+        "32824": 0,
+        "32926": false,
+        "32928": false,
+        "32936": 1,
+        "32937": 4,
+        "32938": 1,
+        "32939": false,
+        "32968": 0,
+        "32969": 1,
+        "32970": 0,
+        "32971": 1,
+        "33170": 4352,
+        "33901": {
+          "float32": [
+            1,
+            1024
+          ]
+        },
+        "33902": {
+          "float32": [
+            1,
+            4095.9375
+          ]
+        },
+        "34016": 33984,
+        "34024": 16384,
+        "34076": 8192,
+        "34467": {
+          "uint32": []
+        },
+        "34816": 519,
+        "34817": 7680,
+        "34818": 7680,
+        "34819": 7680,
+        "34877": 32774,
+        "34921": 16,
+        "34930": 16,
+        "35660": 16,
+        "35661": 48,
+        "35724": "WebGL GLSL ES 1.0 (OpenGL ES GLSL ES 1.0 Chromium)",
+        "35738": 5121,
+        "35739": 6408,
+        "36003": 0,
+        "36004": 4294967295,
+        "36005": 4294967295,
+        "36347": 1024,
+        "36348": 31,
+        "36349": 1024,
+        "37440": false,
+        "37441": false,
+        "37443": 37444
+      },
+      "extensionParameters": {
+        "EXT_clip_control": {
+          "37724": 36001,
+          "37725": 37726
+        },
+        "EXT_polygon_offset_clamp": {
+          "36379": 0
+        },
+        "EXT_texture_filter_anisotropic": {
+          "34047": 16
+        },
+        "OES_standard_derivatives": {
+          "35723": 4352
+        },
+        "WEBGL_debug_renderer_info": {
+          "37445": "Google Inc. (ARM)",
+          "37446": "ANGLE (ARM, Mali-G925-Immortalis MC12, OpenGL ES 3.2)"
+        }
+      },
+      "precision": {
+        "35632": {
+          "36336": [
+            15,
+            15,
+            10
+          ],
+          "36337": [
+            15,
+            15,
+            10
+          ],
+          "36338": [
+            127,
+            127,
+            23
+          ],
+          "36339": [
+            15,
+            14,
+            0
+          ],
+          "36340": [
+            15,
+            14,
+            0
+          ],
+          "36341": [
+            31,
+            30,
+            0
+          ]
+        },
+        "35633": {
+          "36336": [
+            15,
+            15,
+            10
+          ],
+          "36337": [
+            15,
+            15,
+            10
+          ],
+          "36338": [
+            127,
+            127,
+            23
+          ],
+          "36339": [
+            15,
+            14,
+            0
+          ],
+          "36340": [
+            15,
+            14,
+            0
+          ],
+          "36341": [
+            31,
+            30,
+            0
+          ]
+        }
+      },
+      "astcProfiles": [
+        "ldr",
+        "hdr"
+      ]
+    },
+    "webgl2": {
+      "contextAttributes": {
+        "alpha": true,
+        "antialias": true,
+        "depth": true,
+        "desynchronized": false,
+        "failIfMajorPerformanceCaveat": false,
+        "powerPreference": "default",
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "stencil": false,
+        "xrCompatible": false
+      },
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "shadingLanguageVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "unmaskedVendor": "Google Inc. (ARM)",
+      "unmaskedRenderer": "ANGLE (ARM, Mali-G925-Immortalis MC12, OpenGL ES 3.2)",
+      "extensions": [
+        "EXT_clip_control",
+        "EXT_color_buffer_float",
+        "EXT_color_buffer_half_float",
+        "EXT_float_blend",
+        "EXT_polygon_offset_clamp",
+        "EXT_texture_filter_anisotropic",
+        "EXT_texture_norm16",
+        "OES_draw_buffers_indexed",
+        "OES_sample_variables",
+        "OES_shader_multisample_interpolation",
+        "OES_texture_float_linear",
+        "WEBGL_compressed_texture_astc",
+        "WEBGL_compressed_texture_etc",
+        "WEBGL_compressed_texture_etc1",
+        "WEBGL_debug_renderer_info",
+        "WEBGL_debug_shaders",
+        "WEBGL_lose_context",
+        "WEBGL_multi_draw",
+        "WEBGL_stencil_texturing"
+      ],
+      "parameters": {
+        "2849": 1,
+        "2884": false,
+        "2885": 1029,
+        "2886": 2305,
+        "2928": {
+          "float32": [
+            0,
+            1
+          ]
+        },
+        "2929": false,
+        "2930": true,
+        "2931": 1,
+        "2932": 513,
+        "2960": false,
+        "2961": 0,
+        "2962": 519,
+        "2963": 4294967295,
+        "2964": 7680,
+        "2965": 7680,
+        "2966": 7680,
+        "2967": 0,
+        "2968": 4294967295,
+        "2978": {
+          "int32": [
+            0,
+            0,
+            300,
+            150
+          ]
+        },
+        "3024": true,
+        "3042": false,
+        "3074": 1029,
+        "3088": {
+          "int32": [
+            0,
+            0,
+            300,
+            150
+          ]
+        },
+        "3089": false,
+        "3106": {
+          "float32": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "3107": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "3314": 0,
+        "3315": 0,
+        "3316": 0,
+        "3317": 4,
+        "3330": 0,
+        "3331": 0,
+        "3332": 0,
+        "3333": 4,
+        "3379": 8192,
+        "3386": {
+          "int32": [
+            16384,
+            16384
+          ]
+        },
+        "3408": 4,
+        "3410": 8,
+        "3411": 8,
+        "3412": 8,
+        "3413": 8,
+        "3414": 24,
+        "3415": 0,
+        "7936": "WebKit",
+        "7937": "WebKit WebGL",
+        "7938": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "10752": 0,
+        "32773": {
+          "float32": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "32777": 32774,
+        "32823": false,
+        "32824": 0,
+        "32877": 0,
+        "32878": 0,
+        "32883": 8192,
+        "32926": false,
+        "32928": false,
+        "32936": 1,
+        "32937": 4,
+        "32938": 1,
+        "32939": false,
+        "32968": 0,
+        "32969": 1,
+        "32970": 0,
+        "32971": 1,
+        "33000": 16777216,
+        "33001": 16777216,
+        "33170": 4352,
+        "33901": {
+          "float32": [
+            1,
+            1024
+          ]
+        },
+        "33902": {
+          "float32": [
+            1,
+            4095.9375
+          ]
+        },
+        "34016": 33984,
+        "34024": 16384,
+        "34045": 126.99609375,
+        "34076": 8192,
+        "34467": {
+          "uint32": []
+        },
+        "34816": 519,
+        "34817": 7680,
+        "34818": 7680,
+        "34819": 7680,
+        "34852": 8,
+        "34853": 1029,
+        "34854": 1029,
+        "34855": 1029,
+        "34856": 1029,
+        "34857": 1029,
+        "34858": 1029,
+        "34859": 1029,
+        "34860": 1029,
+        "34877": 32774,
+        "34921": 16,
+        "34930": 16,
+        "35071": 4096,
+        "35076": -8,
+        "35077": 7,
+        "35371": 16,
+        "35373": 16,
+        "35374": 60,
+        "35375": 72,
+        "35376": 65536,
+        "35377": 1207975936,
+        "35379": 1207975936,
+        "35380": 16,
+        "35657": 4096,
+        "35658": 4096,
+        "35659": 124,
+        "35660": 16,
+        "35661": 48,
+        "35723": 4352,
+        "35724": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+        "35738": 5121,
+        "35739": 6408,
+        "35968": 4,
+        "35977": false,
+        "35978": 64,
+        "35979": 4,
+        "36003": 0,
+        "36004": 4294967295,
+        "36005": 4294967295,
+        "36063": 8,
+        "36183": 4,
+        "36203": 2147483647,
+        "36347": 1024,
+        "36348": 31,
+        "36349": 1024,
+        "36387": false,
+        "36388": false,
+        "37137": 0,
+        "37154": 128,
+        "37157": 124,
+        "37440": false,
+        "37441": false,
+        "37443": 37444,
+        "37447": 0
+      },
+      "extensionParameters": {
+        "EXT_clip_control": {
+          "37724": 36001,
+          "37725": 37726
+        },
+        "EXT_polygon_offset_clamp": {
+          "36379": 0
+        },
+        "EXT_texture_filter_anisotropic": {
+          "34047": 16
+        },
+        "OES_shader_multisample_interpolation": {
+          "36443": -0.5,
+          "36444": 0.4375,
+          "36445": 4
+        },
+        "WEBGL_debug_renderer_info": {
+          "37445": "Google Inc. (ARM)",
+          "37446": "ANGLE (ARM, Mali-G925-Immortalis MC12, OpenGL ES 3.2)"
+        }
+      },
+      "precision": {
+        "35632": {
+          "36336": [
+            15,
+            15,
+            10
+          ],
+          "36337": [
+            15,
+            15,
+            10
+          ],
+          "36338": [
+            127,
+            127,
+            23
+          ],
+          "36339": [
+            15,
+            14,
+            0
+          ],
+          "36340": [
+            15,
+            14,
+            0
+          ],
+          "36341": [
+            31,
+            30,
+            0
+          ]
+        },
+        "35633": {
+          "36336": [
+            15,
+            15,
+            10
+          ],
+          "36337": [
+            15,
+            15,
+            10
+          ],
+          "36338": [
+            127,
+            127,
+            23
+          ],
+          "36339": [
+            15,
+            14,
+            0
+          ],
+          "36340": [
+            15,
+            14,
+            0
+          ],
+          "36341": [
+            31,
+            30,
+            0
+          ]
+        }
+      },
+      "astcProfiles": [
+        "ldr",
+        "hdr"
+      ],
+      "renderbufferSamples": {
+        "32849": [
+          4,
+          2
+        ],
+        "32854": [
+          4,
+          2
+        ],
+        "32855": [
+          4,
+          2
+        ],
+        "32856": [
+          4,
+          2
+        ],
+        "32857": [
+          4,
+          2
+        ],
+        "33189": [
+          4,
+          2
+        ],
+        "33190": [
+          4,
+          2
+        ],
+        "33321": [
+          4,
+          2
+        ],
+        "33323": [
+          4,
+          2
+        ],
+        "33325": [
+          4,
+          2
+        ],
+        "33326": [
+          4,
+          2
+        ],
+        "33327": [
+          4,
+          2
+        ],
+        "33328": [
+          4,
+          2
+        ],
+        "33329": [],
+        "33330": [],
+        "33331": [],
+        "33332": [],
+        "33333": [],
+        "33334": [],
+        "33335": [],
+        "33336": [],
+        "33337": [],
+        "33338": [],
+        "33339": [],
+        "33340": [],
+        "34836": [
+          4,
+          2
+        ],
+        "34842": [
+          4,
+          2
+        ],
+        "35056": [
+          4,
+          2
+        ],
+        "35898": [
+          4,
+          2
+        ],
+        "35901": null,
+        "35905": null,
+        "35907": [
+          4,
+          2
+        ],
+        "36012": [
+          4,
+          2
+        ],
+        "36013": [
+          4,
+          2
+        ],
+        "36168": [
+          4,
+          2,
+          1
+        ],
+        "36194": [
+          4,
+          2
+        ],
+        "36208": [],
+        "36209": null,
+        "36214": [],
+        "36215": null,
+        "36220": [],
+        "36221": null,
+        "36226": [],
+        "36227": null,
+        "36232": [],
+        "36233": null,
+        "36238": [],
+        "36239": null,
+        "36756": null,
+        "36757": null,
+        "36758": null,
+        "36759": null,
+        "36975": []
+      }
+    }
+  },
+  "canvas": {
+    "toDataURL": "data:image/png;base64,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",
+    "emojiColors": {
+      "😀": [
+        222,
+        176,
+        47
+      ],
+      "😁": [
+        237,
+        197,
+        71
+      ],
+      "😂": [
+        201,
+        174,
+        66
+      ],
+      "🤣": [
+        187,
+        170,
+        77
+      ],
+      "😃": [
+        217,
+        172,
+        47
+      ]
+    }
+  },
+  "fonts": {
+    "measurements": {
+      "text": "mmmmmmmmmmlliWW台灣車輛😀",
+      "baseMono": 569.8631591796875,
+      "baseSans": 680.1641845703125,
+      "baseSerif": 709.08203125
+    },
+    "detected": {
+      "Roboto": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Noto Sans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Noto Sans CJK TC": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Noto Sans CJK SC": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Noto Sans CJK JP": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Noto Serif CJK TC": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Noto Serif": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Noto Color Emoji": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Noto Sans TC": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Noto Sans SC": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Noto Serif TC": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Droid Sans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Droid Sans Mono": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Droid Serif": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Roboto Mono": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Roboto Condensed": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Roboto Slab": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Arial": {
+        "mono": true,
+        "sans": false,
+        "serif": true,
+        "width": 110.301025390625
+      },
+      "Arial Narrow": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Helvetica": {
+        "mono": true,
+        "sans": false,
+        "serif": true,
+        "width": 110.301025390625
+      },
+      "Helvetica Neue": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Times New Roman": {
+        "mono": true,
+        "sans": true,
+        "serif": false,
+        "width": 139.2188720703125
+      },
+      "Times": {
+        "mono": true,
+        "sans": true,
+        "serif": false,
+        "width": 139.2188720703125
+      },
+      "Courier New": {
+        "mono": true,
+        "sans": true,
+        "serif": true,
+        "width": 3.22265625
+      },
+      "Courier": {
+        "mono": true,
+        "sans": true,
+        "serif": true,
+        "width": 3.22265625
+      },
+      "Georgia": {
+        "mono": true,
+        "sans": true,
+        "serif": false,
+        "width": 139.2188720703125
+      },
+      "Verdana": {
+        "mono": true,
+        "sans": false,
+        "serif": true,
+        "width": 110.301025390625
+      },
+      "Tahoma": {
+        "mono": true,
+        "sans": false,
+        "serif": true,
+        "width": 110.301025390625
+      },
+      "Trebuchet MS": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Impact": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Comic Sans MS": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Segoe UI": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Microsoft YaHei": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "SimSun": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "PingFang TC": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Heiti TC": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "San Francisco": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "SF Pro Text": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Apple Symbols": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Apple Color Emoji": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Samsung One": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "OnePlus Sans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "MiSans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "HarmonyOS Sans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "vivo Sans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "OPPOSans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Liberation Sans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "DejaVu Sans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Ubuntu": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Cantarell": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Fira Sans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Open Sans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Lato": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Source Han Sans": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Source Han Sans TC": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Noto Sans Mono": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "DejaVu Sans Mono": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Liberation Mono": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Menlo": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "Monaco": {
+        "mono": false,
+        "sans": true,
+        "serif": true,
+        "width": 0
+      },
+      "Consolas": {
+        "mono": false,
+        "sans": false,
+        "serif": false,
+        "width": 0
+      },
+      "monospace": {
+        "mono": false,
+        "sans": true,
+        "serif": true,
+        "width": 0
+      },
+      "sans-serif": {
+        "mono": true,
+        "sans": false,
+        "serif": true,
+        "width": 110.301025390625
+      },
+      "serif": {
+        "mono": true,
+        "sans": true,
+        "serif": false,
+        "width": 139.2188720703125
+      }
+    }
+  },
+  "audio": {
+    "sampleRate": 48000,
+    "baseLatency": 0.005333333333333333,
+    "outputLatency": 0,
+    "maxChannelCount": 2,
+    "channelCount": 2,
+    "state": "suspended",
+    "audioWorklet": true
+  },
+  "battery": {
+    "charging": true,
+    "chargingTime": null,
+    "dischargingTime": "Infinity",
+    "level": 0.5
+  },
+  "connection": {
+    "downlink": 0.4,
+    "downlinkMax": null,
+    "effectiveType": "4g",
+    "rtt": 200,
+    "saveData": false,
+    "type": "wifi"
+  },
+  "storage": {
+    "estimate": {
+      "quota": 10737418240,
+      "usage": 0,
+      "usageDetails": {}
+    },
+    "persisted": false,
+    "temporary": {
+      "usage": 0,
+      "quota": 10737418240
+    }
+  },
+  "performance": {
+    "memory": {
+      "jsHeapSizeLimit": 3140000000,
+      "totalJSHeapSize": 10000000,
+      "usedJSHeapSize": 10000000
+    },
+    "timeOrigin": 1798605346281
+  },
+  "voices": [],
+  "mediaDevices": [
+    {
+      "kind": "audioinput",
+      "label": "",
+      "deviceId": "",
+      "groupId": ""
+    },
+    {
+      "kind": "videoinput",
+      "label": "",
+      "deviceId": "",
+      "groupId": ""
+    },
+    {
+      "kind": "audiooutput",
+      "label": "",
+      "deviceId": "",
+      "groupId": ""
+    }
+  ],
+  "permissions": {
+    "geolocation": "prompt",
+    "notifications": "prompt",
+    "camera": "prompt",
+    "microphone": "prompt",
+    "midi": "prompt",
+    "clipboard-read": "prompt",
+    "clipboard-write": "granted",
+    "push": {
+      "error": "NotSupportedError: Failed to execute 'query' on 'Permissions': Push Permission without userVisibleOnly:true isn't supported yet.\n    at collectPermissions (http://localhost:8765/?run=probe:468:50)\n    at async safe (http://localhost:8765/?run=probe:18:12)\n    at async collect (http://localhost:8765/?run=probe:660:21)\n    at async http://localhost:8765/?run=probe:676:16"
+    },
+    "accelerometer": "granted",
+    "gyroscope": "granted",
+    "magnetometer": "granted",
+    "background-sync": "granted",
+    "payment-handler": "granted",
+    "storage-access": "granted",
+    "window-management": "denied",
+    "local-fonts": {
+      "error": "TypeError: Local Fonts Access API is not enabled.\n    at collectPermissions (http://localhost:8765/?run=probe:468:50)\n    at async safe (http://localhost:8765/?run=probe:18:12)\n    at async collect (http://localhost:8765/?run=probe:660:21)\n    at async http://localhost:8765/?run=probe:676:16"
+    },
+    "screen-wake-lock": "granted",
+    "idle-detection": "prompt",
+    "speaker-selection": {
+      "error": "TypeError: The Speaker Selection API is not enabled.\n    at collectPermissions (http://localhost:8765/?run=probe:468:50)\n    at async safe (http://localhost:8765/?run=probe:18:12)\n    at async collect (http://localhost:8765/?run=probe:660:21)\n    at async http://localhost:8765/?run=probe:676:16"
+    },
+    "top-level-storage-access": {
+      "error": "TypeError: The requested origin is invalid.\n    at collectPermissions (http://localhost:8765/?run=probe:468:50)\n    at async safe (http://localhost:8765/?run=probe:18:12)\n    at async collect (http://localhost:8765/?run=probe:660:21)\n    at async http://localhost:8765/?run=probe:676:16"
+    }
+  },
+  "mediaSupport": {
+    "mediaSource": {
+      "video/mp4; codecs=\"avc1.42E01E\"": true,
+      "video/mp4; codecs=\"avc1.4D401E\"": true,
+      "video/mp4; codecs=\"avc1.64001E\"": true,
+      "video/mp4; codecs=\"hev1.1.6.L93.B0\"": true,
+      "video/mp4; codecs=\"hvc1.1.6.L93.B0\"": true,
+      "video/mp4; codecs=\"av01.0.01M.08\"": true,
+      "video/webm; codecs=\"vp8\"": true,
+      "video/webm; codecs=\"vp9\"": true,
+      "video/webm; codecs=\"vp09.00.10.08\"": true,
+      "video/webm; codecs=\"av01.0.01M.08\"": true,
+      "audio/mp4; codecs=\"mp4a.40.2\"": true,
+      "audio/mp4; codecs=\"mp4a.40.5\"": true,
+      "audio/webm; codecs=\"opus\"": true,
+      "audio/webm; codecs=\"vorbis\"": true
+    },
+    "canPlayType": {
+      "video|video/mp4; codecs=\"avc1.42E01E\"": "probably",
+      "audio|video/mp4; codecs=\"avc1.42E01E\"": "probably",
+      "video|video/mp4; codecs=\"avc1.4D401E\"": "probably",
+      "audio|video/mp4; codecs=\"avc1.4D401E\"": "probably",
+      "video|video/mp4; codecs=\"avc1.64001E\"": "probably",
+      "audio|video/mp4; codecs=\"avc1.64001E\"": "probably",
+      "video|video/mp4; codecs=\"hev1.1.6.L93.B0\"": "probably",
+      "audio|video/mp4; codecs=\"hev1.1.6.L93.B0\"": "probably",
+      "video|video/mp4; codecs=\"hvc1.1.6.L93.B0\"": "probably",
+      "audio|video/mp4; codecs=\"hvc1.1.6.L93.B0\"": "probably",
+      "video|video/mp4; codecs=\"av01.0.01M.08\"": "probably",
+      "audio|video/mp4; codecs=\"av01.0.01M.08\"": "probably",
+      "video|video/webm; codecs=\"vp8\"": "probably",
+      "audio|video/webm; codecs=\"vp8\"": "probably",
+      "video|video/webm; codecs=\"vp9\"": "probably",
+      "audio|video/webm; codecs=\"vp9\"": "probably",
+      "video|video/webm; codecs=\"vp09.00.10.08\"": "probably",
+      "audio|video/webm; codecs=\"vp09.00.10.08\"": "probably",
+      "video|video/webm; codecs=\"av01.0.01M.08\"": "probably",
+      "audio|video/webm; codecs=\"av01.0.01M.08\"": "probably",
+      "video|audio/mp4; codecs=\"mp4a.40.2\"": "probably",
+      "audio|audio/mp4; codecs=\"mp4a.40.2\"": "probably",
+      "video|audio/mp4; codecs=\"mp4a.40.5\"": "probably",
+      "audio|audio/mp4; codecs=\"mp4a.40.5\"": "probably",
+      "video|audio/webm; codecs=\"opus\"": "probably",
+      "audio|audio/webm; codecs=\"opus\"": "probably",
+      "video|audio/webm; codecs=\"vorbis\"": "probably",
+      "audio|audio/webm; codecs=\"vorbis\"": "probably"
+    }
+  },
+  "decodingInfo": {
+    "{\"type\":\"file\",\"video\":{\"contentType\":\"video/mp4; codecs=\\\"avc1.42E01E\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+      "powerEfficient": true,
+      "smooth": true,
+      "supported": true
+    },
+    "{\"type\":\"file\",\"video\":{\"contentType\":\"video/mp4; codecs=\\\"avc1.4D401E\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+      "powerEfficient": true,
+      "smooth": true,
+      "supported": true
+    },
+    "{\"type\":\"file\",\"video\":{\"contentType\":\"video/mp4; codecs=\\\"avc1.64001E\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+      "powerEfficient": true,
+      "smooth": true,
+      "supported": true
+    },
+    "{\"type\":\"file\",\"video\":{\"contentType\":\"video/mp4; codecs=\\\"hev1.1.6.L93.B0\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+      "powerEfficient": true,
+      "smooth": true,
+      "supported": true
+    },
+    "{\"type\":\"file\",\"video\":{\"contentType\":\"video/mp4; codecs=\\\"av01.0.01M.08\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+      "powerEfficient": true,
+      "smooth": true,
+      "supported": true
+    },
+    "{\"type\":\"file\",\"video\":{\"contentType\":\"video/webm; codecs=\\\"vp09.00.10.08\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+      "powerEfficient": true,
+      "smooth": true,
+      "supported": true
+    }
+  },
+  "webgpu": {
+    "preferredFormat": "rgba8unorm",
+    "wgslFeatures": [
+      "packed_4x8_integer_dot_product",
+      "subgroup_uniformity",
+      "immediate_address_space",
+      "subgroup_id",
+      "linear_indexing",
+      "readonly_and_readwrite_storage_textures",
+      "swizzle_assignment",
+      "unrestricted_pointer_parameters",
+      "buffer_view",
+      "texture_and_sampler_let",
+      "texture_formats_tier1",
+      "pointer_composite_access",
+      "uniform_buffer_standard_layout"
+    ],
+    "adapter": {
+      "info": {
+        "vendor": "arm",
+        "architecture": "gen-5",
+        "device": "",
+        "description": "",
+        "subgroupMinSize": 16,
+        "subgroupMaxSize": 16,
+        "isFallbackAdapter": false
+      },
+      "limits": {
+        "maxTextureDimension1D": 16384,
+        "maxTextureDimension2D": 16384,
+        "maxTextureDimension3D": 2048,
+        "maxTextureArrayLayers": 2048,
+        "maxBindGroups": 4,
+        "maxBindGroupsPlusVertexBuffers": 24,
+        "maxBindingsPerBindGroup": 1000,
+        "maxDynamicUniformBuffersPerPipelineLayout": 10,
+        "maxDynamicStorageBuffersPerPipelineLayout": 8,
+        "maxSampledTexturesPerShaderStage": 48,
+        "maxSamplersPerShaderStage": 16,
+        "maxStorageBuffersPerShaderStage": 16,
+        "maxStorageTexturesPerShaderStage": 8,
+        "maxUniformBuffersPerShaderStage": 12,
+        "maxUniformBufferBindingSize": 65536,
+        "maxStorageBufferBindingSize": 2147483644,
+        "minUniformBufferOffsetAlignment": 256,
+        "minStorageBufferOffsetAlignment": 256,
+        "maxVertexBuffers": 8,
+        "maxBufferSize": 4294967292,
+        "maxVertexAttributes": 30,
+        "maxVertexBufferArrayStride": 2048,
+        "maxInterStageShaderVariables": 28,
+        "maxColorAttachments": 8,
+        "maxColorAttachmentBytesPerSample": 128,
+        "maxComputeWorkgroupStorageSize": 32768,
+        "maxComputeInvocationsPerWorkgroup": 1024,
+        "maxComputeWorkgroupSizeX": 1024,
+        "maxComputeWorkgroupSizeY": 1024,
+        "maxComputeWorkgroupSizeZ": 64,
+        "maxComputeWorkgroupsPerDimension": 65535,
+        "maxImmediateSize": 64,
+        "maxStorageBuffersInFragmentStage": 16,
+        "maxStorageTexturesInFragmentStage": 8,
+        "maxStorageBuffersInVertexStage": 16,
+        "maxStorageTexturesInVertexStage": 8
+      },
+      "features": [
+        "depth32float-stencil8",
+        "rg11b10ufloat-renderable",
+        "texture-formats-tier1",
+        "bgra8unorm-storage",
+        "dual-source-blending",
+        "core-features-and-limits",
+        "float32-filterable",
+        "indirect-first-instance",
+        "texture-compression-astc-sliced-3d",
+        "atomic-vec2u-min-max",
+        "subgroup-size-control",
+        "texture-compression-unaligned",
+        "texture-compression-astc",
+        "texture-compression-etc2",
+        "depth-clip-control",
+        "timestamp-query",
+        "texture-formats-tier2",
+        "shader-f16",
+        "primitive-index",
+        "texture-component-swizzle",
+        "subgroups"
+      ]
+    },
+    "fallbackAdapter": null,
+    "device": {
+      "limits": {
+        "maxTextureDimension1D": 8192,
+        "maxTextureDimension2D": 8192,
+        "maxTextureDimension3D": 2048,
+        "maxTextureArrayLayers": 256,
+        "maxBindGroups": 4,
+        "maxBindGroupsPlusVertexBuffers": 24,
+        "maxBindingsPerBindGroup": 1000,
+        "maxDynamicUniformBuffersPerPipelineLayout": 8,
+        "maxDynamicStorageBuffersPerPipelineLayout": 4,
+        "maxSampledTexturesPerShaderStage": 16,
+        "maxSamplersPerShaderStage": 16,
+        "maxStorageBuffersPerShaderStage": 8,
+        "maxStorageTexturesPerShaderStage": 4,
+        "maxUniformBuffersPerShaderStage": 12,
+        "maxUniformBufferBindingSize": 65536,
+        "maxStorageBufferBindingSize": 134217728,
+        "minUniformBufferOffsetAlignment": 256,
+        "minStorageBufferOffsetAlignment": 256,
+        "maxVertexBuffers": 8,
+        "maxBufferSize": 268435456,
+        "maxVertexAttributes": 16,
+        "maxVertexBufferArrayStride": 2048,
+        "maxInterStageShaderVariables": 16,
+        "maxColorAttachments": 8,
+        "maxColorAttachmentBytesPerSample": 32,
+        "maxComputeWorkgroupStorageSize": 16384,
+        "maxComputeInvocationsPerWorkgroup": 256,
+        "maxComputeWorkgroupSizeX": 256,
+        "maxComputeWorkgroupSizeY": 256,
+        "maxComputeWorkgroupSizeZ": 64,
+        "maxComputeWorkgroupsPerDimension": 65535,
+        "maxImmediateSize": 64,
+        "maxStorageBuffersInFragmentStage": 8,
+        "maxStorageTexturesInFragmentStage": 4,
+        "maxStorageBuffersInVertexStage": 8,
+        "maxStorageTexturesInVertexStage": 4
+      },
+      "features": [
+        "core-features-and-limits"
+      ]
+    }
+  },
+  "webrtc": {
+    "capabilities": {
+      "audio": {
+        "codecs": [
+          {
+            "channels": 2,
+            "clockRate": 48000,
+            "mimeType": "audio/opus",
+            "sdpFmtpLine": "minptime=10;useinbandfec=1"
+          },
+          {
+            "channels": 2,
+            "clockRate": 48000,
+            "mimeType": "audio/red"
+          },
+          {
+            "channels": 1,
+            "clockRate": 8000,
+            "mimeType": "audio/G722"
+          },
+          {
+            "channels": 1,
+            "clockRate": 8000,
+            "mimeType": "audio/PCMU"
+          },
+          {
+            "channels": 1,
+            "clockRate": 8000,
+            "mimeType": "audio/PCMA"
+          },
+          {
+            "channels": 1,
+            "clockRate": 8000,
+            "mimeType": "audio/CN"
+          },
+          {
+            "channels": 1,
+            "clockRate": 48000,
+            "mimeType": "audio/telephone-event"
+          },
+          {
+            "channels": 1,
+            "clockRate": 8000,
+            "mimeType": "audio/telephone-event"
+          }
+        ],
+        "headerExtensions": [
+          {
+            "direction": "sendrecv",
+            "uri": "urn:ietf:params:rtp-hdrext:ssrc-audio-level"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "urn:ietf:params:rtp-hdrext:sdes:mid"
+          }
+        ]
+      },
+      "video": {
+        "codecs": [
+          {
+            "clockRate": 90000,
+            "mimeType": "video/VP8"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/rtx"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/H264",
+            "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/H264",
+            "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42001f"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/H264",
+            "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/H264",
+            "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42e01f"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/H264",
+            "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=4d001f"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/H264",
+            "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=4d001f"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/AV1",
+            "sdpFmtpLine": "level-idx=5;profile=0;tier=0"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/VP9",
+            "sdpFmtpLine": "profile-id=0"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/H264",
+            "sdpFmtpLine": "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=640034"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/H265",
+            "sdpFmtpLine": "level-id=153;profile-id=1;tier-flag=0;tx-mode=SRST"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/red"
+          },
+          {
+            "clockRate": 90000,
+            "mimeType": "video/ulpfec"
+          }
+        ],
+        "headerExtensions": [
+          {
+            "direction": "sendrecv",
+            "uri": "urn:ietf:params:rtp-hdrext:toffset"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "urn:3gpp:video-orientation"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "http://www.webrtc.org/experiments/rtp-hdrext/playout-delay"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "http://www.webrtc.org/experiments/rtp-hdrext/video-content-type"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "http://www.webrtc.org/experiments/rtp-hdrext/video-timing"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "http://www.webrtc.org/experiments/rtp-hdrext/color-space"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "urn:ietf:params:rtp-hdrext:sdes:mid"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "urn:ietf:params:rtp-hdrext:sdes:rtp-stream-id"
+          },
+          {
+            "direction": "sendrecv",
+            "uri": "urn:ietf:params:rtp-hdrext:sdes:repaired-rtp-stream-id"
+          }
+        ]
+      }
+    },
+    "offer": "v=0\r\no=- 8022824120686419749 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1 2\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63 9 0 8 13 110 126\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:e7wu\r\na=ice-pwd:yLcITgSLQ7TFDjwenmtGLUyq\r\na=ice-options:trickle\r\na=fingerprint:sha-256 95:2C:8C:62:CF:78:D1:B0:86:C0:C7:BC:5E:AE:EA:0C:0D:C1:82:64:0D:ED:B9:EA:05:E5:34:CA:30:15:2F:02\r\na=setup:actpass\r\na=mid:0\r\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\na=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\na=extmap:4 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=recvonly\r\na=rtcp-mux\r\na=rtcp-rsize\r\na=rtcp-xr:rcvr-rtt=all\r\na=rtpmap:111 opus/48000/2\r\na=rtcp-fb:111 transport-cc\r\na=fmtp:111 minptime=10;useinbandfec=1\r\na=rtpmap:63 red/48000/2\r\na=fmtp:63 111/111\r\na=rtpmap:9 G722/8000\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:8 PCMA/8000\r\na=rtpmap:13 CN/8000\r\na=rtpmap:110 telephone-event/48000\r\na=rtpmap:126 telephone-event/8000\r\nm=video 9 UDP/TLS/RTP/SAVPF 96 97 98 99 35 36 37 38 100 101 102 103 104 107 108 109 114 115 39 40 41 42 43 44 45 46 47 48 116 117 118 119 120 121 49 50 51 52 122 123 124 53\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:e7wu\r\na=ice-pwd:yLcITgSLQ7TFDjwenmtGLUyq\r\na=ice-options:trickle\r\na=fingerprint:sha-256 95:2C:8C:62:CF:78:D1:B0:86:C0:C7:BC:5E:AE:EA:0C:0D:C1:82:64:0D:ED:B9:EA:05:E5:34:CA:30:15:2F:02\r\na=setup:actpass\r\na=mid:1\r\na=extmap:14 urn:ietf:params:rtp-hdrext:toffset\r\na=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=extmap:13 urn:3gpp:video-orientation\r\na=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\na=extmap:5 http://www.webrtc.org/experiments/rtp-hdrext/playout-delay\r\na=extmap:6 http://www.webrtc.org/experiments/rtp-hdrext/video-content-type\r\na=extmap:7 http://www.webrtc.org/experiments/rtp-hdrext/video-timing\r\na=extmap:8 http://www.webrtc.org/experiments/rtp-hdrext/color-space\r\na=extmap:4 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=extmap:10 urn:ietf:params:rtp-hdrext:sdes:rtp-stream-id\r\na=extmap:11 urn:ietf:params:rtp-hdrext:sdes:repaired-rtp-stream-id\r\na=recvonly\r\na=rtcp-mux\r\na=rtcp-rsize\r\na=rtcp-xr:rcvr-rtt=all\r\na=rtpmap:96 VP8/90000\r\na=rtcp-fb:96 goog-remb\r\na=rtcp-fb:96 transport-cc\r\na=rtcp-fb:96 ccm fir\r\na=rtcp-fb:96 nack\r\na=rtcp-fb:96 nack pli\r\na=rtpmap:97 rtx/90000\r\na=fmtp:97 apt=96\r\na=rtpmap:98 VP9/90000\r\na=rtcp-fb:98 goog-remb\r\na=rtcp-fb:98 transport-cc\r\na=rtcp-fb:98 ccm fir\r\na=rtcp-fb:98 nack\r\na=rtcp-fb:98 nack pli\r\na=fmtp:98 profile-id=0\r\na=rtpmap:99 rtx/90000\r\na=fmtp:99 apt=98\r\na=rtpmap:35 VP9/90000\r\na=rtcp-fb:35 goog-remb\r\na=rtcp-fb:35 transport-cc\r\na=rtcp-fb:35 ccm fir\r\na=rtcp-fb:35 nack\r\na=rtcp-fb:35 nack pli\r\na=fmtp:35 profile-id=1\r\na=rtpmap:36 rtx/90000\r\na=fmtp:36 apt=35\r\na=rtpmap:37 VP9/90000\r\na=rtcp-fb:37 goog-remb\r\na=rtcp-fb:37 transport-cc\r\na=rtcp-fb:37 ccm fir\r\na=rtcp-fb:37 nack\r\na=rtcp-fb:37 nack pli\r\na=fmtp:37 profile-id=3\r\na=rtpmap:38 rtx/90000\r\na=fmtp:38 apt=37\r\na=rtpmap:100 H264/90000\r\na=rtcp-fb:100 goog-remb\r\na=rtcp-fb:100 transport-cc\r\na=rtcp-fb:100 ccm fir\r\na=rtcp-fb:100 nack\r\na=rtcp-fb:100 nack pli\r\na=fmtp:100 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f\r\na=rtpmap:101 rtx/90000\r\na=fmtp:101 apt=100\r\na=rtpmap:102 H264/90000\r\na=rtcp-fb:102 goog-remb\r\na=rtcp-fb:102 transport-cc\r\na=rtcp-fb:102 ccm fir\r\na=rtcp-fb:102 nack\r\na=rtcp-fb:102 nack pli\r\na=fmtp:102 level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42001f\r\na=rtpmap:103 rtx/90000\r\na=fmtp:103 apt=102\r\na=rtpmap:104 H264/90000\r\na=rtcp-fb:104 goog-remb\r\na=rtcp-fb:104 transport-cc\r\na=rtcp-fb:104 ccm fir\r\na=rtcp-fb:104 nack\r\na=rtcp-fb:104 nack pli\r\na=fmtp:104 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f\r\na=rtpmap:107 rtx/90000\r\na=fmtp:107 apt=104\r\na=rtpmap:108 H264/90000\r\na=rtcp-fb:108 goog-remb\r\na=rtcp-fb:108 transport-cc\r\na=rtcp-fb:108 ccm fir\r\na=rtcp-fb:108 nack\r\na=rtcp-fb:108 nack pli\r\na=fmtp:108 level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42e01f\r\na=rtpmap:109 rtx/90000\r\na=fmtp:109 apt=108\r\na=rtpmap:114 H264/90000\r\na=rtcp-fb:114 goog-remb\r\na=rtcp-fb:114 transport-cc\r\na=rtcp-fb:114 ccm fir\r\na=rtcp-fb:114 nack\r\na=rtcp-fb:114 nack pli\r\na=fmtp:114 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=4d001f\r\na=rtpmap:115 rtx/90000\r\na=fmtp:115 apt=114\r\na=rtpmap:39 H264/90000\r\na=rtcp-fb:39 goog-remb\r\na=rtcp-fb:39 transport-cc\r\na=rtcp-fb:39 ccm fir\r\na=rtcp-fb:39 nack\r\na=rtcp-fb:39 nack pli\r\na=fmtp:39 level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=4d001f\r\na=rtpmap:40 rtx/90000\r\na=fmtp:40 apt=39\r\na=rtpmap:41 H264/90000\r\na=rtcp-fb:41 goog-remb\r\na=rtcp-fb:41 transport-cc\r\na=rtcp-fb:41 ccm fir\r\na=rtcp-fb:41 nack\r\na=rtcp-fb:41 nack pli\r\na=fmtp:41 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=f4001f\r\na=rtpmap:42 rtx/90000\r\na=fmtp:42 apt=41\r\na=rtpmap:43 H264/90000\r\na=rtcp-fb:43 goog-remb\r\na=rtcp-fb:43 transport-cc\r\na=rtcp-fb:43 ccm fir\r\na=rtcp-fb:43 nack\r\na=rtcp-fb:43 nack pli\r\na=fmtp:43 level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=f4001f\r\na=rtpmap:44 rtx/90000\r\na=fmtp:44 apt=43\r\na=rtpmap:45 AV1/90000\r\na=rtcp-fb:45 goog-remb\r\na=rtcp-fb:45 transport-cc\r\na=rtcp-fb:45 ccm fir\r\na=rtcp-fb:45 nack\r\na=rtcp-fb:45 nack pli\r\na=fmtp:45 level-idx=5;profile=0;tier=0\r\na=rtpmap:46 rtx/90000\r\na=fmtp:46 apt=45\r\na=rtpmap:47 AV1/90000\r\na=rtcp-fb:47 goog-remb\r\na=rtcp-fb:47 transport-cc\r\na=rtcp-fb:47 ccm fir\r\na=rtcp-fb:47 nack\r\na=rtcp-fb:47 nack pli\r\na=fmtp:47 level-idx=5;profile=1;tier=0\r\na=rtpmap:48 rtx/90000\r\na=fmtp:48 apt=47\r\na=rtpmap:116 VP9/90000\r\na=rtcp-fb:116 goog-remb\r\na=rtcp-fb:116 transport-cc\r\na=rtcp-fb:116 ccm fir\r\na=rtcp-fb:116 nack\r\na=rtcp-fb:116 nack pli\r\na=fmtp:116 profile-id=2\r\na=rtpmap:117 rtx/90000\r\na=fmtp:117 apt=116\r\na=rtpmap:118 H264/90000\r\na=rtcp-fb:118 goog-remb\r\na=rtcp-fb:118 transport-cc\r\na=rtcp-fb:118 ccm fir\r\na=rtcp-fb:118 nack\r\na=rtcp-fb:118 nack pli\r\na=fmtp:118 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=64001f\r\na=rtpmap:119 rtx/90000\r\na=fmtp:119 apt=118\r\na=rtpmap:120 H264/90000\r\na=rtcp-fb:120 goog-remb\r\na=rtcp-fb:120 transport-cc\r\na=rtcp-fb:120 ccm fir\r\na=rtcp-fb:120 nack\r\na=rtcp-fb:120 nack pli\r\na=fmtp:120 level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=64001f\r\na=rtpmap:121 rtx/90000\r\na=fmtp:121 apt=120\r\na=rtpmap:49 H265/90000\r\na=rtcp-fb:49 goog-remb\r\na=rtcp-fb:49 transport-cc\r\na=rtcp-fb:49 ccm fir\r\na=rtcp-fb:49 nack\r\na=rtcp-fb:49 nack pli\r\na=fmtp:49 level-id=93;profile-id=1;tier-flag=0;tx-mode=SRST\r\na=rtpmap:50 rtx/90000\r\na=fmtp:50 apt=49\r\na=rtpmap:51 H265/90000\r\na=rtcp-fb:51 goog-remb\r\na=rtcp-fb:51 transport-cc\r\na=rtcp-fb:51 ccm fir\r\na=rtcp-fb:51 nack\r\na=rtcp-fb:51 nack pli\r\na=fmtp:51 level-id=180;profile-id=2;tier-flag=0;tx-mode=SRST\r\na=rtpmap:52 rtx/90000\r\na=fmtp:52 apt=51\r\na=rtpmap:122 red/90000\r\na=rtpmap:123 rtx/90000\r\na=fmtp:123 apt=122\r\na=rtpmap:124 ulpfec/90000\r\na=rtpmap:53 flexfec-03/90000\r\na=rtcp-fb:53 goog-remb\r\na=rtcp-fb:53 transport-cc\r\na=fmtp:53 repair-window=10000000\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 0.0.0.0\r\na=ice-ufrag:e7wu\r\na=ice-pwd:yLcITgSLQ7TFDjwenmtGLUyq\r\na=ice-options:trickle\r\na=fingerprint:sha-256 95:2C:8C:62:CF:78:D1:B0:86:C0:C7:BC:5E:AE:EA:0C:0D:C1:82:64:0D:ED:B9:EA:05:E5:34:CA:30:15:2F:02\r\na=setup:actpass\r\na=mid:2\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n"
+  },
+  "keyboard": [],
+  "plugins": {
+    "plugins": [],
+    "mimeTypes": []
+  }
+}

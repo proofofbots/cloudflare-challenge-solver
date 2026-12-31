@@ -33,9 +33,18 @@ tokio = { version = "1", default-features = false, features = ["rt", "rt-multi-t
 turbojpeg = { version = "1", default-features = false, features = ["cmake"] }
 url = "2"
 v8 = "152.2.0"
-wreq = { version = "6.0.0-rc.31", features = ["socks"] }
-wreq-util = "3.0.0-rc.14"
+wreq = { git = "https://github.com/0x676e67/wreq.git", rev = "b4114057bd7d5e0c1880ceab545bf726471de130", features = ["socks", "chromium-roots"] }
+wreq-util = { git = "https://github.com/0x676e67/wreq-util.git", rev = "841010733d62ca064b256518385d93e44e4f1ade", features = ["emulation-chromium-pki"] }
+chromium-roots = "0.1.1"
 zstd = "0.13"
+
+[patch.crates-io]
+wreq = { git = "https://github.com/0x676e67/wreq.git", rev = "b4114057bd7d5e0c1880ceab545bf726471de130" }
+btls = { git = "https://github.com/0x676e67/btls.git", rev = "8879c026b548c25441f83ff58b39d7e22ba1b5b1" }
+btls-sys = { git = "https://github.com/0x676e67/btls.git", rev = "8879c026b548c25441f83ff58b39d7e22ba1b5b1" }
+tokio-btls = { git = "https://github.com/0x676e67/btls.git", rev = "8879c026b548c25441f83ff58b39d7e22ba1b5b1" }
+http2 = { git = "https://github.com/0x676e67/http2.git", rev = "3219d38910c22105ea7fc5464696f26589432e9c" }
+netty = { git = "https://github.com/0x676e67/netty.git", rev = "314db585d85e7ea9c15535f458e7324b800fc702" }
 
 [profile.release]
 opt-level = 3

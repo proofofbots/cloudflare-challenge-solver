@@ -1,0 +1,12 @@
+{
+ "vendor": "Google Inc.",
+ "vendorSub": "",
+ "productSub": "20030107",
+ "deviceMemory": 8,
+ "cpuPerformance": 3,
+ "maxTouchPoints": 5,
+ "pdfViewerEnabled": false,
+ "cookieEnabled": true,
+ "onLine": true,
+ "doNotTrack": null
+}

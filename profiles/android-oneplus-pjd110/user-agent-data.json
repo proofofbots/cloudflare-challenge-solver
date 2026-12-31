@@ -1,0 +1,43 @@
+{
+ "brands": [
+  {
+   "brand": "Chromium",
+   "version": "158"
+  },
+  {
+   "brand": "Not.A/Brand",
+   "version": "24"
+  },
+  {
+   "brand": "Google Chrome",
+   "version": "158"
+  }
+ ],
+ "mobile": true,
+ "platform": "Android",
+ "highEntropy": {
+  "architecture": "",
+  "bitness": "",
+  "formFactors": [
+   "Mobile"
+  ],
+  "fullVersionList": [
+   {
+    "brand": "Chromium",
+    "version": "158.0.8127.92"
+   },
+   {
+    "brand": "Not.A/Brand",
+    "version": "24.0.0.0"
+   },
+   {
+    "brand": "Google Chrome",
+    "version": "158.0.8127.92"
+   }
+  ],
+  "model": "PJD110",
+  "platformVersion": "17.0.0",
+  "uaFullVersion": "158.0.8127.92",
+  "wow64": false
+ }
+}

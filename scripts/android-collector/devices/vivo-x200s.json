@@ -1,0 +1,33 @@
+{
+  "name": "vivo-x200s",
+  "shapePatch": "android-shape-patch.json",
+  "canvasPatch": "android-canvas-patch.json",
+  "screen": {
+    "availTop": 42,
+    "availLeft": 0
+  },
+  "fonts": {
+    "local": [
+      "Droid Sans Mono",
+      "Jomolhari",
+      "Noto Color Emoji",
+      "Noto Serif"
+    ],
+    "monospaceAdvance": 0.6021
+  },
+  "computedFixes": {
+    "columnRule": "2.85714px rgb(0, 0, 0)",
+    "columnRuleWidth": "2.85714px",
+    "font": "16px \"Times New Roman\"",
+    "fontFamily": "\"Times New Roman\"",
+    "outline": "rgb(0, 0, 0) none 2.85714px",
+    "outlineWidth": "2.85714px",
+    "rowRule": "2.85714px rgb(0, 0, 0)",
+    "rowRuleWidth": "2.85714px",
+    "rule": "2.85714px rgb(0, 0, 0)",
+    "ruleWidth": "2.85714px",
+    "webkitColumnRule": "2.85714px rgb(0, 0, 0)",
+    "webkitColumnRuleWidth": "2.85714px",
+    "webkitTapHighlightColor": "rgba(51, 181, 229, 0.4)"
+  }
+}

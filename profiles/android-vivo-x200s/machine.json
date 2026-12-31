@@ -1,0 +1,456 @@
+{
+ "battery": {
+  "charging": true,
+  "chargingTime": null,
+  "dischargingTime": "Infinity",
+  "level": 0.5
+ },
+ "connection": {
+  "downlink": 0.4,
+  "effectiveType": "4g",
+  "rtt": 200,
+  "saveData": false,
+  "type": "wifi",
+  "downlinkMax": null,
+  "pin": true
+ },
+ "summarizerAvailability": "unavailable",
+ "gpu": {
+  "preferredFormat": "rgba8unorm",
+  "wgslFeatures": [
+   "packed_4x8_integer_dot_product",
+   "subgroup_uniformity",
+   "immediate_address_space",
+   "subgroup_id",
+   "linear_indexing",
+   "readonly_and_readwrite_storage_textures",
+   "swizzle_assignment",
+   "unrestricted_pointer_parameters",
+   "buffer_view",
+   "texture_and_sampler_let",
+   "texture_formats_tier1",
+   "pointer_composite_access",
+   "uniform_buffer_standard_layout"
+  ],
+  "adapter": {
+   "info": {
+    "vendor": "arm",
+    "architecture": "gen-5",
+    "device": "",
+    "description": "",
+    "subgroupMinSize": 16,
+    "subgroupMaxSize": 16,
+    "isFallbackAdapter": false
+   },
+   "limits": {
+    "maxTextureDimension1D": 16384,
+    "maxTextureDimension2D": 16384,
+    "maxTextureDimension3D": 2048,
+    "maxTextureArrayLayers": 2048,
+    "maxBindGroups": 4,
+    "maxBindGroupsPlusVertexBuffers": 24,
+    "maxBindingsPerBindGroup": 1000,
+    "maxDynamicUniformBuffersPerPipelineLayout": 10,
+    "maxDynamicStorageBuffersPerPipelineLayout": 8,
+    "maxSampledTexturesPerShaderStage": 48,
+    "maxSamplersPerShaderStage": 16,
+    "maxStorageBuffersPerShaderStage": 16,
+    "maxStorageTexturesPerShaderStage": 8,
+    "maxUniformBuffersPerShaderStage": 12,
+    "maxUniformBufferBindingSize": 65536,
+    "maxStorageBufferBindingSize": 2147483644,
+    "minUniformBufferOffsetAlignment": 256,
+    "minStorageBufferOffsetAlignment": 256,
+    "maxVertexBuffers": 8,
+    "maxBufferSize": 4294967292,
+    "maxVertexAttributes": 30,
+    "maxVertexBufferArrayStride": 2048,
+    "maxInterStageShaderVariables": 28,
+    "maxColorAttachments": 8,
+    "maxColorAttachmentBytesPerSample": 128,
+    "maxComputeWorkgroupStorageSize": 32768,
+    "maxComputeInvocationsPerWorkgroup": 1024,
+    "maxComputeWorkgroupSizeX": 1024,
+    "maxComputeWorkgroupSizeY": 1024,
+    "maxComputeWorkgroupSizeZ": 64,
+    "maxComputeWorkgroupsPerDimension": 65535,
+    "maxImmediateSize": 64,
+    "maxStorageBuffersInFragmentStage": 16,
+    "maxStorageTexturesInFragmentStage": 8,
+    "maxStorageBuffersInVertexStage": 16,
+    "maxStorageTexturesInVertexStage": 8
+   },
+   "features": [
+    "depth32float-stencil8",
+    "rg11b10ufloat-renderable",
+    "texture-formats-tier1",
+    "bgra8unorm-storage",
+    "dual-source-blending",
+    "core-features-and-limits",
+    "float32-filterable",
+    "indirect-first-instance",
+    "texture-compression-astc-sliced-3d",
+    "atomic-vec2u-min-max",
+    "subgroup-size-control",
+    "texture-compression-unaligned",
+    "texture-compression-astc",
+    "texture-compression-etc2",
+    "depth-clip-control",
+    "timestamp-query",
+    "texture-formats-tier2",
+    "shader-f16",
+    "primitive-index",
+    "texture-component-swizzle",
+    "subgroups"
+   ]
+  },
+  "fallbackAdapter": null,
+  "device": {
+   "limits": {
+    "maxTextureDimension1D": 8192,
+    "maxTextureDimension2D": 8192,
+    "maxTextureDimension3D": 2048,
+    "maxTextureArrayLayers": 256,
+    "maxBindGroups": 4,
+    "maxBindGroupsPlusVertexBuffers": 24,
+    "maxBindingsPerBindGroup": 1000,
+    "maxDynamicUniformBuffersPerPipelineLayout": 8,
+    "maxDynamicStorageBuffersPerPipelineLayout": 4,
+    "maxSampledTexturesPerShaderStage": 16,
+    "maxSamplersPerShaderStage": 16,
+    "maxStorageBuffersPerShaderStage": 8,
+    "maxStorageTexturesPerShaderStage": 4,
+    "maxUniformBuffersPerShaderStage": 12,
+    "maxUniformBufferBindingSize": 65536,
+    "maxStorageBufferBindingSize": 134217728,
+    "minUniformBufferOffsetAlignment": 256,
+    "minStorageBufferOffsetAlignment": 256,
+    "maxVertexBuffers": 8,
+    "maxBufferSize": 268435456,
+    "maxVertexAttributes": 16,
+    "maxVertexBufferArrayStride": 2048,
+    "maxInterStageShaderVariables": 16,
+    "maxColorAttachments": 8,
+    "maxColorAttachmentBytesPerSample": 32,
+    "maxComputeWorkgroupStorageSize": 16384,
+    "maxComputeInvocationsPerWorkgroup": 256,
+    "maxComputeWorkgroupSizeX": 256,
+    "maxComputeWorkgroupSizeY": 256,
+    "maxComputeWorkgroupSizeZ": 64,
+    "maxComputeWorkgroupsPerDimension": 65535,
+    "maxImmediateSize": 64,
+    "maxStorageBuffersInFragmentStage": 8,
+    "maxStorageTexturesInFragmentStage": 4,
+    "maxStorageBuffersInVertexStage": 8,
+    "maxStorageTexturesInVertexStage": 4
+   },
+   "features": [
+    "core-features-and-limits"
+   ]
+  }
+ },
+ "voices": [],
+ "mediaDevices": [
+  {
+   "kind": "audioinput",
+   "label": "",
+   "deviceId": "",
+   "groupId": ""
+  },
+  {
+   "kind": "videoinput",
+   "label": "",
+   "deviceId": "",
+   "groupId": ""
+  },
+  {
+   "kind": "audiooutput",
+   "label": "",
+   "deviceId": "",
+   "groupId": ""
+  }
+ ],
+ "windowPosition": {
+  "screenX": 0,
+  "screenY": 0
+ },
+ "jsHeapSizeLimit": 3140000000,
+ "storageQuota": 10737418240,
+ "audioContext": {
+  "sampleRate": 48000,
+  "baseLatency": 0.005333333333333333,
+  "outputLatency": 0,
+  "maxChannelCount": 2,
+  "channelCount": 2
+ },
+ "timeZone": "Asia/Shanghai",
+ "mediaFeatures": {
+  "prefers-color-scheme": "light",
+  "forced-colors": "none",
+  "prefers-contrast": "no-preference",
+  "prefers-reduced-motion": "no-preference",
+  "inverted-colors": "none",
+  "prefers-reduced-transparency": "no-preference",
+  "hover": "none",
+  "any-hover": "none",
+  "pointer": "coarse",
+  "any-pointer": "coarse",
+  "display-mode": "browser",
+  "color-gamut": "srgb",
+  "dynamic-range": "high",
+  "video-dynamic-range": "standard",
+  "update": "fast",
+  "prefers-color-scheme: dark": false,
+  "prefers-color-scheme: light": true,
+  "prefers-reduced-motion: reduce": false,
+  "prefers-reduced-transparency: reduce": false,
+  "prefers-contrast: more": false,
+  "inverted-colors: inverted": false,
+  "forced-colors: active": false,
+  "pointer: coarse": true,
+  "pointer: fine": false,
+  "hover: hover": false,
+  "hover: none": true,
+  "any-pointer: coarse": true,
+  "any-pointer: fine": true,
+  "any-hover: hover": false,
+  "any-hover: none": true,
+  "color-gamut: srgb": true,
+  "color-gamut: p3": false,
+  "color-gamut: rec2020": false,
+  "dynamic-range: standard": true,
+  "dynamic-range: high": true,
+  "video-dynamic-range: standard": false,
+  "video-dynamic-range: high": false,
+  "display-mode: browser": true,
+  "display-mode: standalone": false,
+  "update: fast": true
+ },
+ "decodingInfo": {
+  "{\"type\":\"file\",\"video\":{\"contentType\":\"video/mp4; codecs=\\\"avc1.42E01E\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+   "powerEfficient": true,
+   "smooth": true,
+   "supported": true
+  },
+  "{\"type\":\"file\",\"video\":{\"contentType\":\"video/mp4; codecs=\\\"avc1.4D401E\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+   "powerEfficient": true,
+   "smooth": true,
+   "supported": true
+  },
+  "{\"type\":\"file\",\"video\":{\"contentType\":\"video/mp4; codecs=\\\"avc1.64001E\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+   "powerEfficient": true,
+   "smooth": true,
+   "supported": true
+  },
+  "{\"type\":\"file\",\"video\":{\"contentType\":\"video/mp4; codecs=\\\"hev1.1.6.L93.B0\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+   "powerEfficient": true,
+   "smooth": true,
+   "supported": true
+  },
+  "{\"type\":\"file\",\"video\":{\"contentType\":\"video/mp4; codecs=\\\"av01.0.01M.08\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+   "powerEfficient": true,
+   "smooth": true,
+   "supported": true
+  },
+  "{\"type\":\"file\",\"video\":{\"contentType\":\"video/webm; codecs=\\\"vp09.00.10.08\\\"\",\"width\":1920,\"height\":1080,\"bitrate\":2646242,\"framerate\":\"25\"}}": {
+   "powerEfficient": true,
+   "smooth": true,
+   "supported": true
+  }
+ },
+ "mediaSourceTypes": {
+  "video/mp4; codecs=\"avc1.42E01E\"": true,
+  "video/mp4; codecs=\"avc1.4D401E\"": true,
+  "video/mp4; codecs=\"avc1.64001E\"": true,
+  "video/mp4; codecs=\"hev1.1.6.L93.B0\"": true,
+  "video/mp4; codecs=\"hvc1.1.6.L93.B0\"": true,
+  "video/mp4; codecs=\"av01.0.01M.08\"": true,
+  "video/webm; codecs=\"vp8\"": true,
+  "video/webm; codecs=\"vp9\"": true,
+  "video/webm; codecs=\"vp09.00.10.08\"": true,
+  "video/webm; codecs=\"av01.0.01M.08\"": true,
+  "audio/mp4; codecs=\"mp4a.40.2\"": true,
+  "audio/mp4; codecs=\"mp4a.40.5\"": true,
+  "audio/webm; codecs=\"opus\"": true,
+  "audio/webm; codecs=\"vorbis\"": true
+ },
+ "canPlayType": {
+  "video|video/mp4; codecs=\"avc1.42E01E\"": "probably",
+  "audio|video/mp4; codecs=\"avc1.42E01E\"": "probably",
+  "video|video/mp4; codecs=\"avc1.4D401E\"": "probably",
+  "audio|video/mp4; codecs=\"avc1.4D401E\"": "probably",
+  "video|video/mp4; codecs=\"avc1.64001E\"": "probably",
+  "audio|video/mp4; codecs=\"avc1.64001E\"": "probably",
+  "video|video/mp4; codecs=\"hev1.1.6.L93.B0\"": "probably",
+  "audio|video/mp4; codecs=\"hev1.1.6.L93.B0\"": "probably",
+  "video|video/mp4; codecs=\"hvc1.1.6.L93.B0\"": "probably",
+  "audio|video/mp4; codecs=\"hvc1.1.6.L93.B0\"": "probably",
+  "video|video/mp4; codecs=\"av01.0.01M.08\"": "probably",
+  "audio|video/mp4; codecs=\"av01.0.01M.08\"": "probably",
+  "video|video/webm; codecs=\"vp8\"": "probably",
+  "audio|video/webm; codecs=\"vp8\"": "probably",
+  "video|video/webm; codecs=\"vp9\"": "probably",
+  "audio|video/webm; codecs=\"vp9\"": "probably",
+  "video|video/webm; codecs=\"vp09.00.10.08\"": "probably",
+  "audio|video/webm; codecs=\"vp09.00.10.08\"": "probably",
+  "video|video/webm; codecs=\"av01.0.01M.08\"": "probably",
+  "audio|video/webm; codecs=\"av01.0.01M.08\"": "probably",
+  "video|audio/mp4; codecs=\"mp4a.40.2\"": "probably",
+  "audio|audio/mp4; codecs=\"mp4a.40.2\"": "probably",
+  "video|audio/mp4; codecs=\"mp4a.40.5\"": "probably",
+  "audio|audio/mp4; codecs=\"mp4a.40.5\"": "probably",
+  "video|audio/webm; codecs=\"opus\"": "probably",
+  "audio|audio/webm; codecs=\"opus\"": "probably",
+  "video|audio/webm; codecs=\"vorbis\"": "probably",
+  "audio|audio/webm; codecs=\"vorbis\"": "probably"
+ },
+ "permissionStates": {
+  "geolocation": "prompt",
+  "notifications": "prompt",
+  "camera": "prompt",
+  "microphone": "prompt",
+  "midi": "prompt",
+  "clipboard-read": "prompt",
+  "clipboard-write": "granted",
+  "accelerometer": "granted",
+  "gyroscope": "granted",
+  "magnetometer": "granted",
+  "background-sync": "granted",
+  "payment-handler": "granted",
+  "storage-access": "granted",
+  "window-management": "denied",
+  "screen-wake-lock": "granted",
+  "idle-detection": "prompt"
+ },
+ "emojiColors": {
+  "face": [
+   228,
+   181,
+   65
+  ],
+  "flag": [
+   175,
+   122,
+   142
+  ]
+ },
+ "emojiStrike": {
+  "ascent": 97,
+  "descent": 15
+ },
+ "svgAnswers": {
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0|getBBox|[]": {
+   "x": 32.531938552856445,
+   "y": -102.96806335449219,
+   "width": 4691.93798828125,
+   "height": 172.5
+  },
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.0|getComputedTextLength|[]": -3.980402946472168,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.1|getComputedTextLength|[]": 15.984047889709473,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.2|getComputedTextLength|[]": 15.984047889709473,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.3|getComputedTextLength|[]": 15.984047889709473,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.4|getComputedTextLength|[]": 4687.7587890625,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.5|getComputedTextLength|[]": 4531.82861328125,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.6|getComputedTextLength|[]": 4665.13330078125,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.7|getComputedTextLength|[]": 4615.4716796875,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.8|getComputedTextLength|[]": 4540.265625,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.9|getComputedTextLength|[]": 4498.51806640625,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.10|getComputedTextLength|[]": 4531.47705078125,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.11|getComputedTextLength|[]": 4590.78564453125,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.12|getComputedTextLength|[]": 4581.99755859375,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.13|getComputedTextLength|[]": 4615.33935546875,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.14|getComputedTextLength|[]": 4426.59765625,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.15|getComputedTextLength|[]": 4540.265625,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.16|getComputedTextLength|[]": 4551.45751953125,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.17|getComputedTextLength|[]": 4465.19189453125,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.18|getComputedTextLength|[]": 4548.67138671875,
+  "c2800297ca25617cf99407689d6b31f0|1.0.0.0.0|getExtentOfChar|[\"😀\"]": {
+   "x": 32,
+   "y": 17.51445770263672,
+   "width": 15.984047889709473,
+   "height": 18.481555938720703
+  },
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0|getBBox|[]": {
+   "x": 31.531938552856445,
+   "y": -102.96806335449219,
+   "width": 4693.26611328125,
+   "height": 172.5
+  },
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.0|getComputedTextLength|[]": 0,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.1|getComputedTextLength|[]": 15.984047889709473,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.2|getComputedTextLength|[]": 15.984047889709473,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.3|getComputedTextLength|[]": 15.984047889709473,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.4|getComputedTextLength|[]": 4688.0869140625,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.5|getComputedTextLength|[]": 4532.16455078125,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.6|getComputedTextLength|[]": 4665.4609375,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.7|getComputedTextLength|[]": 4615.7998046875,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.8|getComputedTextLength|[]": 4540.58544921875,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.9|getComputedTextLength|[]": 4498.83837890625,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.10|getComputedTextLength|[]": 4531.79736328125,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.11|getComputedTextLength|[]": 4591.12109375,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.12|getComputedTextLength|[]": 4582.3330078125,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.13|getComputedTextLength|[]": 4615.6513671875,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.14|getComputedTextLength|[]": 4426.91796875,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.15|getComputedTextLength|[]": 4540.58544921875,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.16|getComputedTextLength|[]": 4551.79296875,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.17|getComputedTextLength|[]": 4465.51220703125,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.18|getComputedTextLength|[]": 4549.0068359375,
+  "a2d6d876b17696fb36298d598669fed3|1.0.0.0.0|getExtentOfChar|[0]": {
+   "x": 32,
+   "y": 17.51445770263672,
+   "width": 15.984047889709473,
+   "height": 18.481555938720703
+  },
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0|getBBox|[]": {
+   "x": 31.531938552856445,
+   "y": -102.96806335449219,
+   "width": 4693.26611328125,
+   "height": 172.5
+  },
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.0|getComputedTextLength|[]": 0,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.1|getComputedTextLength|[]": 15.984047889709473,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.2|getComputedTextLength|[]": 15.984047889709473,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.3|getComputedTextLength|[]": 15.984047889709473,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.4|getComputedTextLength|[]": 4688.0869140625,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.5|getComputedTextLength|[]": 4532.16455078125,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.6|getComputedTextLength|[]": 4665.4609375,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.7|getComputedTextLength|[]": 4615.7998046875,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.8|getComputedTextLength|[]": 4540.58544921875,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.9|getComputedTextLength|[]": 4498.83837890625,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.10|getComputedTextLength|[]": 4531.79736328125,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.11|getComputedTextLength|[]": 4591.12109375,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.12|getComputedTextLength|[]": 4582.3330078125,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.13|getComputedTextLength|[]": 4615.6513671875,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.14|getComputedTextLength|[]": 4426.91796875,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.15|getComputedTextLength|[]": 4540.58544921875,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.16|getComputedTextLength|[]": 4551.79296875,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.17|getComputedTextLength|[]": 4465.51220703125,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.18|getComputedTextLength|[]": 4549.0068359375,
+  "0724764895a196e3d45d6bb4155a7c3e|1.0.0.0.0|getExtentOfChar|[\"😀\"]": {
+   "x": 32,
+   "y": 17.51445770263672,
+   "width": 15.984047889709473,
+   "height": 18.481555938720703
+  }
+ },
+ "source": {
+  "collector": 2,
+  "manifest": "vivo-x200s",
+  "collectedAt": "2026-12-30",
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36"
+ },
+ "math": {
+  "sinh": {
+   "3.141592653589793": 11.548739357257746,
+   "1.4142135623730951": 1.9350668221743568
+  },
+  "tanh": {
+   "0.7": 0.6043677771171635,
+   "0.8": 0.664036770267849
+  },
+  "sin": {
+   "2.5": 0.5984721441039564,
+   "0.7941248096574199": 0.7132504491541817
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+ "platform": "Linux armv81",
+ "languages": [
+  "en-US",
+  "en"
+ ],
+ "hardwareConcurrency": 8,
+ "deviceMemory": 8,
+ "screen": {
+  "width": 361,
+  "height": 801,
+  "availWidth": 361,
+  "availHeight": 741,
+  "colorDepth": 24,
+  "availLeft": 0,
+  "availTop": 42
+ },
+ "window": {
+  "innerWidth": 360,
+  "innerHeight": 684,
+  "outerWidth": 361,
+  "outerHeight": 801,
+  "devicePixelRatio": 3.5
+ }
+}

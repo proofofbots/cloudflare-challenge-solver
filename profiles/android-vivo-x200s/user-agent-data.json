@@ -1,0 +1,43 @@
+{
+ "brands": [
+  {
+   "brand": "Not-A.Brand",
+   "version": "99"
+  },
+  {
+   "brand": "Google Chrome",
+   "version": "157"
+  },
+  {
+   "brand": "Chromium",
+   "version": "157"
+  }
+ ],
+ "mobile": true,
+ "platform": "Android",
+ "highEntropy": {
+  "architecture": "",
+  "bitness": "",
+  "formFactors": [
+   "Mobile"
+  ],
+  "fullVersionList": [
+   {
+    "brand": "Not-A.Brand",
+    "version": "99.0.0.0"
+   },
+   {
+    "brand": "Google Chrome",
+    "version": "157.0.8103.14"
+   },
+   {
+    "brand": "Chromium",
+    "version": "157.0.8103.14"
+   }
+  ],
+  "model": "V2458A",
+  "platformVersion": "16.0.0",
+  "uaFullVersion": "157.0.8103.14",
+  "wow64": false
+ }
+}

@@ -238,7 +238,8 @@ h!(screen_orientation(scope, args, rv) {
 });
 
 h!(orientation_type(scope, args, rv) {
-  set_str(scope, rv, "landscape-primary")
+  let screen = profile().screen;
+  set_str(scope, rv, if screen[1] > screen[0] { "portrait-primary" } else { "landscape-primary" })
 });
 
 h!(ua_brands(scope, args, rv) {
@@ -326,7 +327,14 @@ h!(online(scope, args, rv) {
 });
 
 h!(max_touch_points(scope, args, rv) {
-  rv.set_int32(0);
+  let value = profile().navigator.get("maxTouchPoints").and_then(|value| value.as_i64()).unwrap_or(0) as i32;
+  rv.set_int32(value);
+  Ok(())
+});
+
+h!(pdf_viewer_enabled(scope, args, rv) {
+  let value = profile().navigator.get("pdfViewerEnabled").and_then(|value| value.as_bool()).unwrap_or(true);
+  rv.set_bool(value);
   Ok(())
 });
 
@@ -414,7 +422,7 @@ pub fn entries() -> Vec<Entry> {
     ("Navigator", "vendor", Get, fixed_string),
     ("Navigator", "vendorSub", Get, vendor_sub),
     ("Navigator", "cookieEnabled", Get, true_getter),
-    ("Navigator", "pdfViewerEnabled", Get, true_getter),
+    ("Navigator", "pdfViewerEnabled", Get, pdf_viewer_enabled),
     ("Navigator", "onLine", Get, online),
     ("Navigator", "maxTouchPoints", Get, max_touch_points),
     ("Navigator", "doNotTrack", Get, do_not_track),

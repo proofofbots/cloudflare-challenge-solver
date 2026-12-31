@@ -436,6 +436,19 @@ metric_getter!(get_screen_y, |m| m.screen_y);
 metric_getter!(get_device_pixel_ratio, |m| m.device_pixel_ratio);
 metric_getter!(get_zero, |m| 0.0);
 
+h!(visual_viewport_value(scope, args, rv) {
+  let realm = realm_for_receiver(scope, args);
+  let metrics = metrics(realm);
+  let value = match member_name(args).as_str() {
+    "width" => metrics.inner_width,
+    "height" => metrics.inner_height,
+    "scale" => 1.0,
+    _ => 0.0,
+  };
+  rv.set_double(value);
+  Ok(())
+});
+
 fn start_timer<'s>(scope: &mut v8::PinScope<'s, '_>, args: &v8::FunctionCallbackArguments<'s>, repeat: bool) -> Result<u32, Throw> {
   let realm = this_realm(scope, args);
   let handler = args.get(0);
@@ -763,6 +776,13 @@ pub fn entries() -> Vec<Entry> {
     ("Window", "screenTop", Get, get_screen_y),
     ("Window", "devicePixelRatio", Get, get_device_pixel_ratio),
     ("Window", "visualViewport", Get, get_visual_viewport),
+    ("VisualViewport", "width", Get, visual_viewport_value),
+    ("VisualViewport", "height", Get, visual_viewport_value),
+    ("VisualViewport", "offsetLeft", Get, visual_viewport_value),
+    ("VisualViewport", "offsetTop", Get, visual_viewport_value),
+    ("VisualViewport", "pageLeft", Get, visual_viewport_value),
+    ("VisualViewport", "pageTop", Get, visual_viewport_value),
+    ("VisualViewport", "scale", Get, visual_viewport_value),
     ("Window", "styleMedia", Get, get_style_media),
     ("Window", "event", Get, get_event),
     ("Window", "isSecureContext", Get, get_is_secure_context),

@@ -204,6 +204,17 @@ impl Sample {
   pub fn connection(&self) -> Connection {
     let recorded = crate::machine::value("connection");
     let save_data = recorded.and_then(|connection| connection.get("saveData")).and_then(|value| value.as_bool()).unwrap_or(false);
+    if let Some(connection) = recorded.filter(|connection| connection.get("pin").and_then(|value| value.as_bool()).unwrap_or(false)) {
+      let downlink = connection.get("downlink").and_then(|value| value.as_f64()).unwrap_or(10.0);
+      let rtt = connection.get("rtt").and_then(|value| value.as_f64()).unwrap_or(50.0);
+      let effective_type = match connection.get("effectiveType").and_then(|value| value.as_str()).unwrap_or("4g") {
+        "slow-2g" => "slow-2g",
+        "2g" => "2g",
+        "3g" => "3g",
+        _ => "4g",
+      };
+      return Connection { downlink, rtt, effective_type, save_data };
+    }
     let four_g = self.unit("connection.cluster", self.block(6.0 * 3600.0)) < FOUR_G_SHARE;
     let quality = self.block(1200.0);
     let (downlink, rtt, effective_type) = if four_g {

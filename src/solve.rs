@@ -48,6 +48,11 @@ pub fn solve(options: &Options) -> Result<Outcome, Error> {
   if let Some(zone) = &zone {
     session::zone::claim(zone).map_err(Error::Machine)?;
   }
+  if let Some(language) = machine::profile().and_then(|profile| profile["languages"][0].as_str()) {
+    if v8::icu::get_language_tag() != language {
+      v8::icu::set_default_locale(language);
+    }
+  }
   let identity = options.synthetic.then(|| identity::synthesise(seed, options.allow_gpu_swap, zone.as_deref())).flatten();
   session::enter(Session::on_machine(seed, identity, machine, zone));
   let session = session::current();

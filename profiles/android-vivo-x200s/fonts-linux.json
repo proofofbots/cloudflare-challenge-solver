@@ -1,0 +1,10 @@
+{
+ "description": "Font families that Chrome resolves through local() on the collected machine.",
+ "local": [
+  "Droid Sans Mono",
+  "Jomolhari",
+  "Noto Color Emoji",
+  "Noto Serif"
+ ],
+ "monospaceAdvance": 0.6021
+}

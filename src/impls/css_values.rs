@@ -53,9 +53,21 @@ fn font_longhands(value: &str) -> Option<Vec<(&'static str, String)>> {
 }
 
 pub fn expand(declarations: Declarations) -> Declarations {
+  let has_border_longhand = declarations.items.iter().any(|(name, _, _)| matches!(name.as_str(), "border-width" | "border-style" | "border-color"));
+  let has_border_width = declarations.items.iter().any(|(name, _, _)| name == "border-width");
   let mut items: Vec<(String, String, bool)> = Vec::new();
   for (name, value, important) in declarations.items {
     let value = normalize_value(&name, &value).unwrap_or(value);
+    if name == "border" && has_border_longhand {
+      let (style, width, color) = border_parts(&value);
+      items.push(("border-style".to_string(), style.unwrap_or_else(|| "none".to_string()), important));
+      items.push(("border-color".to_string(), color.unwrap_or_else(|| "currentcolor".to_string()), important));
+      items.push(("border-image".to_string(), "none".to_string(), important));
+      if !has_border_width {
+        items.push(("border-width".to_string(), width.unwrap_or_else(|| "medium".to_string()), important));
+      }
+      continue;
+    }
     if name == "font" {
       if let Some(longhands) = font_longhands(&value) {
         items.retain(|(existing, _, _)| !FONT_LONGHANDS.contains(&existing.as_str()) && existing != "font");
@@ -76,7 +88,7 @@ pub fn longhands(_name: &str) -> Vec<&'static str> {
 }
 
 fn is_length_property(name: &str) -> bool {
-  matches!(name, "left" | "top" | "right" | "bottom" | "width" | "height" | "min-width" | "min-height" | "max-width" | "max-height" | "font-size" | "letter-spacing" | "word-spacing" | "text-indent" | "gap" | "row-gap" | "column-gap" | "outline-width" | "outline-offset" | "inset" | "border-radius" | "border-width" | "margin" | "padding")
+  matches!(name, "left" | "top" | "right" | "bottom" | "width" | "height" | "min-width" | "min-height" | "max-width" | "max-height" | "font-size" | "letter-spacing" | "word-spacing" | "text-indent" | "gap" | "row-gap" | "column-gap" | "outline-width" | "outline-offset" | "inset" | "border-radius" | "border-width" | "border-spacing" | "margin" | "padding")
     || name.starts_with("margin-")
     || name.starts_with("padding-")
     || name.starts_with("inset-")
@@ -237,16 +249,566 @@ fn computed_color(value: &str, current: &str) -> String {
   resolve_color(&lower).map(rgb_text).unwrap_or_else(|| value.to_string())
 }
 
+fn collapse_whitespace(value: &str) -> String {
+  value.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn hex_rgb(token: &str) -> Option<String> {
+  let digits = token.strip_prefix('#')?;
+  if !digits.chars().all(|character| character.is_ascii_hexdigit()) {
+    return None;
+  }
+  let (red, green, blue, alpha) = match digits.len() {
+    3 | 4 => {
+      let parse = |index: usize| u8::from_str_radix(&digits[index..index + 1].repeat(2), 16).ok();
+      (parse(0), parse(1), parse(2), if digits.len() == 4 { parse(3) } else { Some(255) })
+    }
+    6 | 8 => {
+      let parse = |index: usize| u8::from_str_radix(&digits[index..index + 2], 16).ok();
+      (parse(0), parse(2), parse(4), if digits.len() == 8 { parse(6) } else { Some(255) })
+    }
+    _ => return None,
+  };
+  let (Some(red), Some(green), Some(blue), Some(alpha)) = (red, green, blue, alpha) else { return None };
+  Some(rgb_text([red as f64, green as f64, blue as f64, alpha as f64 / 255.0]))
+}
+
+fn replace_hex_colors(value: &str) -> String {
+  let chars: Vec<char> = value.chars().collect();
+  let mut out = String::with_capacity(value.len() + 16);
+  let mut index = 0;
+  let mut quote: Option<char> = None;
+  while index < chars.len() {
+    let character = chars[index];
+    if let Some(active) = quote {
+      out.push(character);
+      if character == active && chars.get(index.wrapping_sub(1)) != Some(&'\\') {
+        quote = None;
+      }
+      index += 1;
+      continue;
+    }
+    if character == '"' || character == '\'' {
+      quote = Some(character);
+      out.push(character);
+      index += 1;
+      continue;
+    }
+    let rest: String = chars[index..].iter().take(4).collect();
+    if rest.eq_ignore_ascii_case("url(") {
+      let mut end = index + 4;
+      let mut depth = 1usize;
+      while end < chars.len() && depth > 0 {
+        match chars[end] {
+          '(' => depth += 1,
+          ')' => depth -= 1,
+          _ => {}
+        }
+        end += 1;
+      }
+      out.extend(&chars[index..end]);
+      index = end;
+      continue;
+    }
+    if character == '#' {
+      let mut end = index + 1;
+      while end < chars.len() && chars[end].is_ascii_hexdigit() && end - index <= 8 {
+        end += 1;
+      }
+      let digits = end - index - 1;
+      let boundary = chars.get(end).is_none_or(|next| !(next.is_ascii_alphanumeric() || *next == '-' || *next == '_'));
+      let token: String = chars[index..end].iter().collect();
+      if boundary && matches!(digits, 3 | 4 | 6 | 8) {
+        if let Some(rgb) = hex_rgb(&token) {
+          out.push_str(&rgb);
+          index = end;
+          continue;
+        }
+      }
+    }
+    out.push(character);
+    index += 1;
+  }
+  out
+}
+
+fn format_commas(value: &str) -> String {
+  let chars: Vec<char> = value.chars().collect();
+  let mut out = String::with_capacity(value.len() + 8);
+  let mut index = 0;
+  let mut quote: Option<char> = None;
+  while index < chars.len() {
+    let character = chars[index];
+    if let Some(active) = quote {
+      out.push(character);
+      if character == active && chars.get(index.wrapping_sub(1)) != Some(&'\\') {
+        quote = None;
+      }
+      index += 1;
+      continue;
+    }
+    if character == '"' || character == '\'' {
+      quote = Some(character);
+      out.push(character);
+      index += 1;
+      continue;
+    }
+    let rest: String = chars[index..].iter().take(4).collect();
+    if rest.eq_ignore_ascii_case("url(") {
+      let mut end = index + 4;
+      let mut depth = 1usize;
+      while end < chars.len() && depth > 0 {
+        match chars[end] {
+          '(' => depth += 1,
+          ')' => depth -= 1,
+          _ => {}
+        }
+        end += 1;
+      }
+      out.extend(&chars[index..end]);
+      index = end;
+      continue;
+    }
+    if character == ',' {
+      while out.ends_with(' ') {
+        out.pop();
+      }
+      out.push(',');
+      out.push(' ');
+      index += 1;
+      while index < chars.len() && chars[index].is_whitespace() {
+        index += 1;
+      }
+      continue;
+    }
+    out.push(character);
+    index += 1;
+  }
+  out
+}
+
+fn split_top_level(value: &str, separator: char) -> Vec<String> {
+  let mut parts = Vec::new();
+  let mut current = String::new();
+  let mut depth = 0usize;
+  let mut quote: Option<char> = None;
+  let chars: Vec<char> = value.chars().collect();
+  for (index, character) in chars.iter().enumerate() {
+    if let Some(active) = quote {
+      current.push(*character);
+      if *character == active && chars.get(index.wrapping_sub(1)) != Some(&'\\') {
+        quote = None;
+      }
+      continue;
+    }
+    match *character {
+      '"' | '\'' => {
+        quote = Some(*character);
+        current.push(*character);
+      }
+      '(' => {
+        depth += 1;
+        current.push(*character);
+      }
+      ')' => {
+        depth = depth.saturating_sub(1);
+        current.push(*character);
+      }
+      _ if *character == separator && depth == 0 => {
+        parts.push(current.trim().to_string());
+        current.clear();
+      }
+      _ => current.push(*character),
+    }
+  }
+  parts.push(current.trim().to_string());
+  parts.retain(|part| !part.is_empty());
+  parts
+}
+
+fn split_words(value: &str) -> Vec<String> {
+  let mut words = Vec::new();
+  let mut current = String::new();
+  let mut depth = 0usize;
+  let mut quote: Option<char> = None;
+  let chars: Vec<char> = value.chars().collect();
+  for (index, character) in chars.iter().enumerate() {
+    if let Some(active) = quote {
+      current.push(*character);
+      if *character == active && chars.get(index.wrapping_sub(1)) != Some(&'\\') {
+        quote = None;
+      }
+      continue;
+    }
+    match *character {
+      '"' | '\'' => {
+        quote = Some(*character);
+        current.push(*character);
+      }
+      '(' => {
+        depth += 1;
+        current.push(*character);
+      }
+      ')' => {
+        depth = depth.saturating_sub(1);
+        current.push(*character);
+      }
+      _ if character.is_whitespace() && depth == 0 => {
+        if !current.is_empty() {
+          words.push(std::mem::take(&mut current));
+        }
+      }
+      _ => current.push(*character),
+    }
+  }
+  if !current.is_empty() {
+    words.push(current);
+  }
+  words
+}
+
+fn is_time(token: &str) -> bool {
+  let lower = token.to_ascii_lowercase();
+  let digits = lower.strip_suffix("ms").or_else(|| lower.strip_suffix('s'));
+  digits.map(|digits| !digits.is_empty() && digits.parse::<f64>().is_ok()).unwrap_or(false)
+}
+
+fn is_timing(token: &str) -> bool {
+  let lower = token.to_ascii_lowercase();
+  matches!(lower.as_str(), "ease" | "linear" | "ease-in" | "ease-out" | "ease-in-out" | "step-start" | "step-end") || lower.starts_with("cubic-bezier(") || lower.starts_with("steps(") || lower.starts_with("linear(")
+}
+
+fn normalize_animation_single(value: &str) -> Option<String> {
+  let lower = value.to_ascii_lowercase();
+  if CSS_WIDE.contains(&lower.as_str()) {
+    return Some(lower);
+  }
+  let tokens = split_words(value);
+  if tokens.is_empty() {
+    return None;
+  }
+  if tokens.len() == 1 && tokens[0].eq_ignore_ascii_case("none") {
+    return Some("auto ease 0s 1 normal none running none".to_string());
+  }
+  let mut duration = None;
+  let mut timing = None;
+  let mut delay = None;
+  let mut iteration = None;
+  let mut direction = None;
+  let mut fill = None;
+  let mut play = None;
+  let mut name = None;
+  for token in tokens {
+    let lower = token.to_ascii_lowercase();
+    if is_time(&lower) {
+      if duration.is_none() {
+        duration = Some(token);
+      } else if delay.is_none() {
+        delay = Some(token);
+      }
+    } else if is_timing(&lower) {
+      timing = Some(format_commas(&token));
+    } else if lower == "infinite" || lower.parse::<f64>().is_ok() {
+      iteration = Some(token);
+    } else if matches!(lower.as_str(), "normal" | "reverse" | "alternate" | "alternate-reverse") {
+      direction = Some(lower);
+    } else if matches!(lower.as_str(), "forwards" | "backwards" | "both") {
+      fill = Some(lower);
+    } else if lower == "none" && name.is_some() {
+      fill = Some(lower);
+    } else if matches!(lower.as_str(), "running" | "paused") {
+      play = Some(lower);
+    } else if lower == "auto" && duration.is_none() {
+      duration = Some(lower);
+    } else {
+      name = Some(token);
+    }
+  }
+  Some(format!(
+    "{} {} {} {} {} {} {} {}",
+    duration.unwrap_or_else(|| "auto".into()),
+    timing.unwrap_or_else(|| "ease".into()),
+    delay.unwrap_or_else(|| "0s".into()),
+    iteration.unwrap_or_else(|| "1".into()),
+    direction.unwrap_or_else(|| "normal".into()),
+    fill.unwrap_or_else(|| "none".into()),
+    play.unwrap_or_else(|| "running".into()),
+    name.unwrap_or_else(|| "none".into()),
+  ))
+}
+
+fn normalize_animation(value: &str) -> Option<String> {
+  let parts = split_top_level(value, ',');
+  if parts.len() <= 1 {
+    return normalize_animation_single(value);
+  }
+  let mut out = Vec::new();
+  for part in parts {
+    out.push(normalize_animation_single(&part)?);
+  }
+  Some(out.join(", "))
+}
+
+fn normalize_transition_single(value: &str) -> Option<String> {
+  let lower = value.to_ascii_lowercase();
+  if CSS_WIDE.contains(&lower.as_str()) || lower == "none" {
+    return Some(lower);
+  }
+  let tokens = split_words(value);
+  if tokens.is_empty() {
+    return None;
+  }
+  let mut property = None;
+  let mut duration = None;
+  let mut timing = None;
+  let mut delay = None;
+  for token in tokens {
+    let lower = token.to_ascii_lowercase();
+    if is_time(&lower) {
+      if duration.is_none() {
+        duration = Some(token);
+      } else if delay.is_none() {
+        delay = Some(token);
+      }
+    } else if is_timing(&lower) {
+      timing = Some(format_commas(&token));
+    } else if lower == "allow-discrete" || lower == "normal" {
+      // transition-behavior values are appended after delay
+    } else {
+      property = Some(token);
+    }
+  }
+  let mut out = Vec::new();
+  if let Some(property) = property.filter(|property| !property.eq_ignore_ascii_case("all")) {
+    out.push(property);
+  }
+  if let Some(duration) = duration {
+    out.push(duration);
+  }
+  if let Some(timing) = timing.filter(|timing| !timing.eq_ignore_ascii_case("ease")) {
+    out.push(timing);
+  }
+  if let Some(delay) = delay.filter(|delay| !matches!(delay.to_ascii_lowercase().as_str(), "0s" | "0ms")) {
+    out.push(delay);
+  }
+  if out.is_empty() {
+    out.push("all".to_string());
+  }
+  Some(out.join(" "))
+}
+
+fn normalize_transition(value: &str) -> Option<String> {
+  let parts = split_top_level(value, ',');
+  if parts.len() <= 1 {
+    return normalize_transition_single(value);
+  }
+  let mut out = Vec::new();
+  for part in parts {
+    out.push(normalize_transition_single(&part)?);
+  }
+  Some(out.join(", "))
+}
+
+fn is_zero_length(token: &str) -> bool {
+  token == "0" || token == "+0" || token == "-0"
+}
+
+fn normalize_box_shadow(value: &str) -> Option<String> {
+  if value.eq_ignore_ascii_case("none") || CSS_WIDE.contains(&value.to_ascii_lowercase().as_str()) {
+    return Some(value.to_ascii_lowercase());
+  }
+  let parts = split_top_level(value, ',');
+  let mut out = Vec::new();
+  for part in parts {
+    let tokens = split_words(&part);
+    let mut color = None;
+    let mut inset = false;
+    let mut lengths = Vec::new();
+    for token in tokens {
+      let lower = token.to_ascii_lowercase();
+      let is_color = lower.starts_with('#')
+        || lower.starts_with("rgb")
+        || lower.starts_with("hsl")
+        || lower.starts_with("color(")
+        || lower == "currentcolor"
+        || lower == "transparent"
+        || (lower.chars().all(|character| character.is_ascii_alphabetic() || character == '-') && resolve_color(&lower).is_some());
+      if lower == "inset" {
+        inset = true;
+      } else if is_color {
+        color = Some(normalize_color(&token).unwrap_or(token));
+      } else if is_zero_length(&token) {
+        lengths.push("0px".to_string());
+      } else {
+        lengths.push(token);
+      }
+    }
+    let mut values = Vec::new();
+    if let Some(color) = color {
+      values.push(color);
+    }
+    values.extend(lengths);
+    if inset {
+      values.push("inset".to_string());
+    }
+    out.push(values.join(" "));
+  }
+  Some(out.join(", "))
+}
+
+const BORDER_STYLES: &[&str] = &["none", "hidden", "dotted", "dashed", "solid", "double", "groove", "ridge", "inset", "outset", "auto"];
+const BORDER_WIDTHS: &[&str] = &["thin", "medium", "thick"];
+
+fn looks_like_width(token: &str) -> bool {
+  let lower = token.to_ascii_lowercase();
+  BORDER_WIDTHS.contains(&lower.as_str())
+    || lower.chars().next().is_some_and(|character| character.is_ascii_digit() || character == '.')
+    || lower.starts_with("calc(")
+}
+
+fn normalize_outline(value: &str) -> Option<String> {
+  let lower = value.to_ascii_lowercase();
+  if CSS_WIDE.contains(&lower.as_str()) || lower == "none" {
+    return Some(lower);
+  }
+  let tokens = split_words(value);
+  if tokens.len() < 2 {
+    return Some(value.to_string());
+  }
+  let mut style = None;
+  let mut width = None;
+  let mut color = None;
+  for token in tokens {
+    let lower = token.to_ascii_lowercase();
+    if BORDER_STYLES.contains(&lower.as_str()) && style.is_none() {
+      style = Some(lower);
+    } else if looks_like_width(&token) && width.is_none() {
+      width = Some(if is_zero_length(&token) { "0px".to_string() } else { token });
+    } else {
+      color = Some(normalize_color(&token).unwrap_or(token));
+    }
+  }
+  let mut out = Vec::new();
+  if let Some(color) = color {
+    out.push(color);
+  }
+  if let Some(style) = style {
+    out.push(style);
+  }
+  if let Some(width) = width {
+    out.push(width);
+  }
+  Some(out.join(" "))
+}
+
+fn normalize_transform_function(token: &str) -> String {
+  let Some(open) = token.find('(') else { return token.to_string() };
+  if !token.ends_with(')') {
+    return token.to_string();
+  }
+  let name = &token[..open];
+  let lower_name = name.to_ascii_lowercase();
+  let inner = &token[open + 1..token.len() - 1];
+  let args: Vec<String> = inner.split(',').map(|arg| arg.trim().to_string()).collect();
+  let length_function = matches!(lower_name.as_str(), "translate" | "translatex" | "translatey" | "translatez" | "translate3d" | "perspective");
+  let angle_function = matches!(lower_name.as_str(), "rotate" | "rotatex" | "rotatey" | "rotatez" | "skew" | "skewx" | "skewy");
+  let normalized: Vec<String> = args
+    .into_iter()
+    .enumerate()
+    .map(|(index, arg)| {
+      if length_function && is_zero_length(&arg) {
+        return "0px".to_string();
+      }
+      if angle_function && is_zero_length(&arg) {
+        return "0deg".to_string();
+      }
+      if lower_name == "rotate3d" && index == 3 && is_zero_length(&arg) {
+        return "0deg".to_string();
+      }
+      arg
+    })
+    .collect();
+  format!("{name}({})", normalized.join(", "))
+}
+
+fn normalize_transform(value: &str) -> Option<String> {
+  let lower = value.to_ascii_lowercase();
+  if CSS_WIDE.contains(&lower.as_str()) {
+    return Some(lower);
+  }
+  Some(split_words(value).into_iter().map(|token| normalize_transform_function(&token)).collect::<Vec<_>>().join(" "))
+}
+
+fn normalize_transform_origin(value: &str) -> Option<String> {
+  let tokens = split_words(value);
+  if tokens.is_empty() {
+    return Some(value.to_string());
+  }
+  let zero = |token: String| if is_zero_length(&token) { "0px".to_string() } else { token };
+  if tokens.len() == 1 {
+    let token = tokens[0].to_ascii_lowercase();
+    return Some(match token.as_str() {
+      "left" | "right" => format!("{token} center"),
+      "top" | "bottom" => format!("center {token}"),
+      "center" => "center center".to_string(),
+      _ => format!("{} center", zero(tokens[0].clone())),
+    });
+  }
+  Some(tokens.into_iter().map(zero).collect::<Vec<_>>().join(" "))
+}
+
+fn normalize_grid_area(value: &str) -> Option<String> {
+  Some(value.split('/').map(str::trim).collect::<Vec<_>>().join(" / "))
+}
+
+fn normalize_flex_flow(value: &str) -> Option<String> {
+  let mut tokens: Vec<String> = split_words(value).into_iter().filter(|token| !token.eq_ignore_ascii_case("nowrap")).collect();
+  if tokens.is_empty() {
+    tokens.push("row".to_string());
+  }
+  Some(tokens.join(" "))
+}
+
+fn border_parts(value: &str) -> (Option<String>, Option<String>, Option<String>) {
+  let mut style = None;
+  let mut width = None;
+  let mut color = None;
+  for token in split_words(value) {
+    let lower = token.to_ascii_lowercase();
+    if BORDER_STYLES.contains(&lower.as_str()) && style.is_none() {
+      style = Some(lower);
+    } else if looks_like_width(&token) && width.is_none() {
+      width = Some(if is_zero_length(&token) { "0px".to_string() } else { token });
+    } else {
+      color = Some(normalize_color(&token).unwrap_or(token));
+    }
+  }
+  (style, width, color)
+}
+
 pub fn normalize_value(name: &str, value: &str) -> Option<String> {
-  let collapsed = leading_zero(&value.split_whitespace().collect::<Vec<_>>().join(" "));
+  let collapsed = leading_zero(&collapse_whitespace(value));
   if is_color_property(name) {
     return normalize_color(&collapsed);
   }
-  if is_length_property(name) {
-    let parts: Vec<String> = collapsed.split(' ').map(|part| if part == "0" { "0px".to_string() } else { part.to_string() }).collect();
-    return Some(parts.join(" "));
-  }
-  Some(collapsed)
+  let value = replace_hex_colors(&collapsed);
+  let value = format_commas(&value);
+  let normalized = match name {
+    "animation" => normalize_animation(&value),
+    "transition" => normalize_transition(&value),
+    "box-shadow" => normalize_box_shadow(&value),
+    "outline" => normalize_outline(&value),
+    "transform" => normalize_transform(&value),
+    "transform-origin" => normalize_transform_origin(&value),
+    "grid-area" => normalize_grid_area(&value),
+    "flex-flow" => normalize_flex_flow(&value),
+    _ if is_length_property(name) => {
+      let parts: Vec<String> = split_words(&value).into_iter().map(|part| if is_zero_length(&part) { "0px".to_string() } else { part }).collect();
+      Some(parts.join(" "))
+    }
+    _ => Some(value),
+  };
+  normalized
 }
 
 pub fn property_value(declarations: &Declarations, name: &str) -> String {
@@ -508,6 +1070,11 @@ fn feature_matches(expression: &str) -> bool {
   }
   if name == "grid" {
     return value == Some("0");
+  }
+  if let Some(value) = value {
+    if let Some(exact) = crate::machine::value("mediaFeatures").and_then(|features| features.get(format!("{name}: {value}").as_str())).and_then(|value| value.as_bool()) {
+      return exact;
+    }
   }
   let Some(preference) = preference(name) else { return false };
   let Some(value) = value else { return preference != "none" && preference != "no-preference" };

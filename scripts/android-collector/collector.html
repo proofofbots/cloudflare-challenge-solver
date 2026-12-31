@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Fingerprint Collector</title>
+<body style="font: 16px sans-serif; padding: 16px">
+<h3>指紋採集</h3>
+<pre id="status">正在採集...</pre>
+<script>
+const statusEl = document.getElementById('status')
+
+function errorText(error) {
+  return String(error && error.stack || error)
+}
+
+async function safe(fn) {
+  try {
+    return await fn()
+  } catch (error) {
+    return { error: errorText(error) }
+  }
+}
+
+function normalize(value) {
+  if (value === null || value === undefined) return value
+  if (ArrayBuffer.isView(value)) {
+    if (value instanceof Float32Array) return { float32: Array.from(value) }
+    if (value instanceof Uint32Array) return { uint32: Array.from(value) }
+    if (value instanceof Int32Array) return { int32: Array.from(value) }
+    return Array.from(value)
+  }
+  if (Array.isArray(value)) return value.map(normalize)
+  if (typeof value === 'object') {
+    const out = {}
+    for (const key of Object.keys(value)) out[key] = normalize(value[key])
+    return out
+  }
+  return value
+}
+
+function collectNavigator() {
+  const n = navigator
+  return {
+    userAgent: n.userAgent,
+    appVersion: n.appVersion,
+    appName: n.appName,
+    appCodeName: n.appCodeName,
+    product: n.product,
+    productSub: n.productSub,
+    vendor: n.vendor,
+    vendorSub: n.vendorSub,
+    platform: n.platform,
+    language: n.language,
+    languages: Array.from(n.languages || []),
+    hardwareConcurrency: n.hardwareConcurrency,
+    deviceMemory: n.deviceMemory,
+    maxTouchPoints: n.maxTouchPoints,
+    pdfViewerEnabled: n.pdfViewerEnabled,
+    cookieEnabled: n.cookieEnabled,
+    onLine: n.onLine,
+    doNotTrack: n.doNotTrack,
+    webdriver: n.webdriver,
+    javaEnabled: typeof n.javaEnabled === 'function' ? n.javaEnabled() : null,
+    cpuPerformance: n.cpuPerformance,
+    oscpu: n.oscpu,
+    globalPrivacyControl: n.globalPrivacyControl,
+    touch: {
+      ontouchstart: 'ontouchstart' in window,
+      touchEvent: typeof TouchEvent !== 'undefined',
+      pointerEvent: typeof PointerEvent !== 'undefined',
+    },
+  }
+}
+
+async function collectUaData() {
+  const ua = navigator.userAgentData
+  if (!ua) return null
+  const hints = ['architecture', 'bitness', 'formFactors', 'fullVersionList', 'model', 'platformVersion', 'uaFullVersion', 'wow64']
+  return {
+    brands: normalize(ua.brands),
+    mobile: ua.mobile,
+    platform: ua.platform,
+    highEntropy: normalize(await ua.getHighEntropyValues(hints)),
+  }
+}
+
+function collectScreen() {
+  const s = screen
+  const o = s.orientation
+  return {
+    width: s.width,
+    height: s.height,
+    availWidth: s.availWidth,
+    availHeight: s.availHeight,
+    availLeft: s.availLeft,
+    availTop: s.availTop,
+    colorDepth: s.colorDepth,
+    pixelDepth: s.pixelDepth,
+    isExtended: s.isExtended,
+    orientation: o ? { type: o.type, angle: o.angle } : null,
+  }
+}
+
+function collectWindow() {
+  return {
+    innerWidth: window.innerWidth,
+    innerHeight: window.innerHeight,
+    outerWidth: window.outerWidth,
+    outerHeight: window.outerHeight,
+    devicePixelRatio: window.devicePixelRatio,
+    screenX: window.screenX,
+    screenY: window.screenY,
+    screenLeft: window.screenLeft,
+    screenTop: window.screenTop,
+    visualViewport: window.visualViewport ? {
+      width: window.visualViewport.width,
+      height: window.visualViewport.height,
+      scale: window.visualViewport.scale,
+      offsetLeft: window.visualViewport.offsetLeft,
+      offsetTop: window.visualViewport.offsetTop,
+    } : null,
+  }
+}
+
+function collectIntl() {
+  const options = Intl.DateTimeFormat().resolvedOptions()
+  return {
+    ...options,
+    timeZoneOffset: new Date().getTimezoneOffset(),
+    dateTimeString: new Date().toString(),
+    locale: options.locale,
+    calendar: options.calendar,
+    numberingSystem: options.numberingSystem,
+    hourCycle: options.hourCycle,
+  }
+}
+
+function collectMediaFeatures() {
+  const queries = [
+    'prefers-color-scheme: dark',
+    'prefers-color-scheme: light',
+    'prefers-reduced-motion: reduce',
+    'prefers-reduced-transparency: reduce',
+    'prefers-contrast: more',
+    'inverted-colors: inverted',
+    'forced-colors: active',
+    'pointer: coarse',
+    'pointer: fine',
+    'hover: hover',
+    'hover: none',
+    'any-pointer: coarse',
+    'any-pointer: fine',
+    'any-hover: hover',
+    'any-hover: none',
+    'color-gamut: srgb',
+    'color-gamut: p3',
+    'color-gamut: rec2020',
+    'dynamic-range: standard',
+    'dynamic-range: high',
+    'video-dynamic-range: standard',
+    'video-dynamic-range: high',
+    'display-mode: browser',
+    'display-mode: standalone',
+    'update: fast',
+  ]
+  const out = {}
+  for (const query of queries) {
+    try { out[query] = matchMedia(`(${query})`).matches } catch (error) { out[query] = errorText(error) }
+  }
+  out['prefers-color-scheme'] = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  out['color-gamut'] = out['color-gamut: rec2020'] ? 'rec2020' : out['color-gamut: p3'] ? 'p3' : 'srgb'
+  out['dynamic-range'] = out['dynamic-range: high'] ? 'high' : 'standard'
+  return out
+}
+
+function collectGl(gl) {
+  const out = { contextAttributes: gl.getContextAttributes() }
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info')
+  out.version = gl.getParameter(gl.VERSION)
+  out.shadingLanguageVersion = gl.getParameter(gl.SHADING_LANGUAGE_VERSION)
+  out.vendor = gl.getParameter(gl.VENDOR)
+  out.renderer = gl.getParameter(gl.RENDERER)
+  out.unmaskedVendor = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : null
+  out.unmaskedRenderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : null
+  out.extensions = gl.getSupportedExtensions()
+  out.parameters = {}
+  const seen = new Set()
+  let current = gl
+  while (current) {
+    for (const key of Object.getOwnPropertyNames(current)) {
+      if (!/^[A-Z][A-Z0-9_]*$/.test(key)) continue
+      if (seen.has(key)) continue
+      seen.add(key)
+      const pname = gl[key]
+      if (typeof pname !== 'number' || pname < 0x0100) continue
+      try {
+        const value = gl.getParameter(pname)
+        if (value === null || value === undefined) continue
+        if (typeof value === 'object' && !Array.isArray(value) && !ArrayBuffer.isView(value)) continue
+        out.parameters[String(pname)] = normalize(value)
+      } catch (_) {}
+    }
+    current = Object.getPrototypeOf(current)
+  }
+  out.extensionParameters = {}
+  for (const name of out.extensions || []) {
+    try {
+      const ext = gl.getExtension(name)
+      if (!ext) continue
+      const params = {}
+      const seenExt = new Set()
+      let extCurrent = ext
+      while (extCurrent) {
+        for (const key of Object.getOwnPropertyNames(extCurrent)) {
+          if (!/^[A-Z][A-Z0-9_]*$/.test(key)) continue
+          const pname = ext[key]
+          if (typeof pname !== 'number' || pname < 0x0100 || seenExt.has(pname)) continue
+          seenExt.add(pname)
+          try {
+            const value = gl.getParameter(pname)
+            if (value === null || value === undefined) continue
+            if (typeof value === 'object' && !Array.isArray(value) && !ArrayBuffer.isView(value)) continue
+            params[String(pname)] = normalize(value)
+          } catch (_) {}
+        }
+        extCurrent = Object.getPrototypeOf(extCurrent)
+      }
+      if (Object.keys(params).length) out.extensionParameters[name] = params
+    } catch (_) {}
+  }
+  const precision = {}
+  for (const [shaderType, shaderKey] of [[gl.FRAGMENT_SHADER, '35632'], [gl.VERTEX_SHADER, '35633']]) {
+    precision[shaderKey] = {}
+    for (const tier of [gl.LOW_FLOAT, gl.MEDIUM_FLOAT, gl.HIGH_FLOAT, gl.LOW_INT, gl.MEDIUM_INT, gl.HIGH_INT]) {
+      try {
+        const p = gl.getShaderPrecisionFormat(shaderType, tier)
+        precision[shaderKey][String(tier)] = [p.rangeMin, p.rangeMax, p.precision]
+      } catch (_) {}
+    }
+  }
+  out.precision = precision
+  const astc = gl.getExtension('WEBGL_compressed_texture_astc')
+  if (astc && typeof astc.getSupportedProfiles === 'function') {
+    try { out.astcProfiles = Array.from(astc.getSupportedProfiles()) } catch (_) {}
+  }
+  if (typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext && typeof gl.getInternalformatParameter === 'function') {
+    const formats = [32849,32854,32855,32856,32857,33189,33190,33321,33323,33325,33326,33327,33328,33329,33330,33331,33332,33333,33334,33335,33336,33337,33338,33339,33340,34836,34842,35056,35898,35901,35905,35907,36012,36013,36168,36194,36208,36209,36214,36215,36220,36221,36226,36227,36232,36233,36238,36239,36756,36757,36758,36759,36975]
+    const samples = {}
+    for (const format of formats) {
+      try {
+        const value = gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES)
+        samples[String(format)] = value ? Array.from(value) : null
+      } catch (_) {
+        samples[String(format)] = null
+      }
+    }
+    out.renderbufferSamples = samples
+  }
+  return out
+}
+
+async function collectWebgl() {
+  const result = {}
+  for (const kind of ['webgl', 'webgl2']) {
+    result[kind] = await safe(() => {
+      const canvas = document.createElement('canvas')
+      const gl = canvas.getContext(kind)
+      if (!gl) return null
+      const info = collectGl(gl)
+      const lose = gl.getExtension('WEBGL_lose_context')
+      if (lose) lose.loseContext()
+      return info
+    })
+  }
+  return result
+}
+
+async function collectCanvas() {
+  const out = {}
+  out.toDataURL = await safe(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 300
+    canvas.height = 90
+    const c = canvas.getContext('2d')
+    c.fillStyle = '#f7f2e8'
+    c.fillRect(0, 0, 300, 90)
+    c.font = '20px sans-serif'
+    c.fillStyle = '#1b4f8a'
+    c.fillText('Cwm fjordbank 😀 台灣車輛', 8, 30)
+    c.font = '16px serif'
+    c.fillStyle = '#b33'
+    c.fillText('Fingerprint 1234567890', 8, 58)
+    c.strokeStyle = '#2a8'
+    c.lineWidth = 2
+    c.beginPath()
+    c.arc(250, 60, 18, 0, Math.PI * 1.5)
+    c.stroke()
+    return canvas.toDataURL('image/png')
+  })
+  out.emojiColors = await safe(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 100
+    canvas.height = 100
+    const c = canvas.getContext('2d')
+    c.clearRect(0, 0, 100, 100)
+    c.font = '64px sans-serif'
+    c.textBaseline = 'top'
+    c.fillStyle = '#000'
+    const chars = ['😀', '😁', '😂', '🤣', '😃']
+    const results = {}
+    for (const ch of chars) {
+      c.clearRect(0, 0, 100, 100)
+      c.fillText(ch, 10, 10)
+      const data = c.getImageData(0, 0, 100, 100).data
+      let sr = 0, sg = 0, sb = 0, count = 0
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] > 200) { sr += data[i]; sg += data[i + 1]; sb += data[i + 2]; count++ }
+      }
+      results[ch] = count ? [Math.round(sr / count), Math.round(sg / count), Math.round(sb / count)] : null
+    }
+    return results
+  })
+  return out
+}
+
+function fontWidth(text, family) {
+  const canvas = document.createElement('canvas')
+  const c = canvas.getContext('2d')
+  c.font = `40px ${family}`
+  return c.measureText(text).width
+}
+
+function collectFonts() {
+  const candidates = [
+    'Roboto', 'Noto Sans', 'Noto Sans CJK TC', 'Noto Sans CJK SC', 'Noto Sans CJK JP',
+    'Noto Serif CJK TC', 'Noto Serif', 'Noto Color Emoji', 'Noto Sans TC', 'Noto Sans SC',
+    'Noto Serif TC', 'Droid Sans', 'Droid Sans Mono', 'Droid Serif', 'Roboto Mono',
+    'Roboto Condensed', 'Roboto Slab', 'Arial', 'Arial Narrow', 'Helvetica', 'Helvetica Neue',
+    'Times New Roman', 'Times', 'Courier New', 'Courier', 'Georgia', 'Verdana', 'Tahoma',
+    'Trebuchet MS', 'Impact', 'Comic Sans MS', 'Segoe UI', 'Microsoft YaHei', 'SimSun',
+    'PingFang TC', 'Heiti TC', 'San Francisco', 'SF Pro Text', 'Apple Symbols', 'Apple Color Emoji',
+    'Samsung One', 'OnePlus Sans', 'MiSans', 'HarmonyOS Sans', 'vivo Sans', 'OPPOSans',
+    'Liberation Sans', 'DejaVu Sans', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Open Sans',
+    'Lato', 'Source Han Sans', 'Source Han Sans TC', 'Noto Sans Mono', 'DejaVu Sans Mono',
+    'Liberation Mono', 'Menlo', 'Monaco', 'Consolas', 'monospace', 'sans-serif', 'serif'
+  ]
+  const testText = 'mmmmmmmmmmlliWW台灣車輛😀'
+  const baseMono = fontWidth(testText, 'monospace')
+  const baseSans = fontWidth(testText, 'sans-serif')
+  const baseSerif = fontWidth(testText, 'serif')
+  const detected = {}
+  for (const name of candidates) {
+    const quoted = JSON.stringify(name)
+    const wMono = fontWidth(testText, `${quoted}, monospace`)
+    const wSans = fontWidth(testText, `${quoted}, sans-serif`)
+    const wSerif = fontWidth(testText, `${quoted}, serif`)
+    detected[name] = {
+      mono: wMono !== baseMono,
+      sans: wSans !== baseSans,
+      serif: wSerif !== baseSerif,
+      width: Math.max(wMono - baseMono, wSans - baseSans, wSerif - baseSerif),
+    }
+  }
+  return {
+    measurements: {
+      text: testText,
+      baseMono,
+      baseSans,
+      baseSerif,
+    },
+    detected,
+  }
+}
+
+async function collectAudio() {
+  const AudioCtor = window.AudioContext || window.webkitAudioContext
+  if (!AudioCtor) return null
+  const ac = new AudioCtor()
+  try {
+    return {
+      sampleRate: ac.sampleRate,
+      baseLatency: ac.baseLatency,
+      outputLatency: ac.outputLatency,
+      maxChannelCount: ac.destination.maxChannelCount,
+      channelCount: ac.destination.channelCount,
+      state: ac.state,
+      audioWorklet: !!ac.audioWorklet,
+    }
+  } finally {
+    try { await ac.close() } catch (_) {}
+  }
+}
+
+async function collectBattery() {
+  if (!navigator.getBattery) return null
+  const b = await navigator.getBattery()
+  return {
+    charging: b.charging,
+    chargingTime: b.chargingTime,
+    dischargingTime: b.dischargingTime === Infinity ? 'Infinity' : b.dischargingTime,
+    level: b.level,
+  }
+}
+
+function collectConnection() {
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection
+  if (!c) return null
+  return {
+    downlink: c.downlink,
+    downlinkMax: c.downlinkMax,
+    effectiveType: c.effectiveType,
+    rtt: c.rtt,
+    saveData: c.saveData,
+    type: c.type,
+  }
+}
+
+async function collectStorage() {
+  const out = {}
+  if (navigator.storage) {
+    if (navigator.storage.estimate) out.estimate = await navigator.storage.estimate()
+    if (navigator.storage.persisted) out.persisted = await navigator.storage.persisted()
+  }
+  if (navigator.webkitTemporaryStorage) {
+    out.temporary = await new Promise((resolve) => navigator.webkitTemporaryStorage.queryUsageAndQuota((usage, quota) => resolve({ usage, quota })))
+  }
+  return out
+}
+
+function collectPerformance() {
+  const m = performance.memory
+  return {
+    memory: m ? { jsHeapSizeLimit: m.jsHeapSizeLimit, totalJSHeapSize: m.totalJSHeapSize, usedJSHeapSize: m.usedJSHeapSize } : null,
+    timeOrigin: performance.timeOrigin,
+  }
+}
+
+async function collectVoices() {
+  if (!window.speechSynthesis) return []
+  let voices = speechSynthesis.getVoices()
+  if (!voices.length) {
+    await new Promise((resolve) => {
+      const done = () => resolve()
+      speechSynthesis.addEventListener('voiceschanged', done, { once: true })
+      setTimeout(done, 3000)
+    })
+    voices = speechSynthesis.getVoices()
+  }
+  return voices.map((v) => ({
+    name: v.name,
+    lang: v.lang,
+    localService: v.localService,
+    default: v.default,
+    voiceURI: v.voiceURI,
+  }))
+}
+
+async function collectMediaDevices() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return []
+  const devices = await navigator.mediaDevices.enumerateDevices()
+  return devices.map((d) => ({ kind: d.kind, label: d.label, deviceId: d.deviceId, groupId: d.groupId }))
+}
+
+async function collectPermissions() {
+  if (!navigator.permissions) return null
+  const names = ['geolocation', 'notifications', 'camera', 'microphone', 'midi', 'clipboard-read', 'clipboard-write', 'push', 'accelerometer', 'gyroscope', 'magnetometer', 'background-sync', 'payment-handler', 'storage-access', 'window-management', 'local-fonts', 'screen-wake-lock', 'idle-detection', 'speaker-selection', 'top-level-storage-access']
+  const out = {}
+  for (const name of names) {
+    try {
+      const result = await navigator.permissions.query({ name })
+      out[name] = result.state
+    } catch (error) {
+      out[name] = { error: errorText(error) }
+    }
+  }
+  return out
+}
+
+async function collectDecodingInfo() {
+  if (!navigator.mediaCapabilities || !navigator.mediaCapabilities.decodingInfo) return null
+  const contentTypes = [
+    'video/mp4; codecs="avc1.42E01E"',
+    'video/mp4; codecs="avc1.4D401E"',
+    'video/mp4; codecs="avc1.64001E"',
+    'video/mp4; codecs="hev1.1.6.L93.B0"',
+    'video/mp4; codecs="av01.0.01M.08"',
+    'video/webm; codecs="vp09.00.10.08"',
+  ]
+  const out = {}
+  for (const contentType of contentTypes) {
+    const query = { type: 'file', video: { contentType, width: 1920, height: 1080, bitrate: 2646242, framerate: '25' } }
+    const key = JSON.stringify(query)
+    try {
+      const result = await navigator.mediaCapabilities.decodingInfo(query)
+      out[key] = { powerEfficient: result.powerEfficient, smooth: result.smooth, supported: result.supported }
+    } catch (error) {
+      out[key] = { error: errorText(error) }
+    }
+  }
+  return out
+}
+
+function collectMediaSupport() {
+  const types = [
+    'video/mp4; codecs="avc1.42E01E"',
+    'video/mp4; codecs="avc1.4D401E"',
+    'video/mp4; codecs="avc1.64001E"',
+    'video/mp4; codecs="hev1.1.6.L93.B0"',
+    'video/mp4; codecs="hvc1.1.6.L93.B0"',
+    'video/mp4; codecs="av01.0.01M.08"',
+    'video/webm; codecs="vp8"',
+    'video/webm; codecs="vp9"',
+    'video/webm; codecs="vp09.00.10.08"',
+    'video/webm; codecs="av01.0.01M.08"',
+    'audio/mp4; codecs="mp4a.40.2"',
+    'audio/mp4; codecs="mp4a.40.5"',
+    'audio/webm; codecs="opus"',
+    'audio/webm; codecs="vorbis"',
+  ]
+  const out = { mediaSource: {}, canPlayType: {} }
+  for (const type of types) {
+    if (window.MediaSource) out.mediaSource[type] = MediaSource.isTypeSupported(type)
+    const v = document.createElement('video')
+    out.canPlayType[`video|${type}`] = v.canPlayType(type)
+    const a = document.createElement('audio')
+    out.canPlayType[`audio|${type}`] = a.canPlayType(type)
+  }
+  return out
+}
+
+const GPU_LIMITS = [
+  'maxTextureDimension1D', 'maxTextureDimension2D', 'maxTextureDimension3D', 'maxTextureArrayLayers',
+  'maxBindGroups', 'maxBindGroupsPlusVertexBuffers', 'maxBindingsPerBindGroup', 'maxDynamicUniformBuffersPerPipelineLayout',
+  'maxDynamicStorageBuffersPerPipelineLayout', 'maxSampledTexturesPerShaderStage', 'maxSamplersPerShaderStage',
+  'maxStorageBuffersPerShaderStage', 'maxStorageTexturesPerShaderStage', 'maxUniformBuffersPerShaderStage',
+  'maxUniformBufferBindingSize', 'maxStorageBufferBindingSize', 'minUniformBufferOffsetAlignment',
+  'minStorageBufferOffsetAlignment', 'maxVertexBuffers', 'maxBufferSize', 'maxVertexAttributes',
+  'maxVertexBufferArrayStride', 'maxInterStageShaderVariables', 'maxColorAttachments',
+  'maxColorAttachmentBytesPerSample', 'maxComputeWorkgroupStorageSize', 'maxComputeInvocationsPerWorkgroup',
+  'maxComputeWorkgroupSizeX', 'maxComputeWorkgroupSizeY', 'maxComputeWorkgroupSizeZ', 'maxComputeWorkgroupsPerDimension',
+  'maxImmediateSize', 'maxStorageBuffersInFragmentStage', 'maxStorageTexturesInFragmentStage',
+  'maxStorageBuffersInVertexStage', 'maxStorageTexturesInVertexStage',
+]
+
+function readGpuLimits(limits) {
+  const out = {}
+  for (const key of GPU_LIMITS) {
+    try { out[key] = limits[key] } catch (_) {}
+  }
+  return out
+}
+
+function readGpuInfo(info) {
+  if (!info) return null
+  const out = {}
+  for (const key of ['vendor', 'architecture', 'device', 'description', 'subgroupMinSize', 'subgroupMaxSize', 'isFallbackAdapter']) {
+    try { out[key] = info[key] } catch (_) {}
+  }
+  return out
+}
+
+async function collectWebGpu() {
+  if (!navigator.gpu) return null
+  const out = {}
+  out.preferredFormat = navigator.gpu.getPreferredCanvasFormat ? navigator.gpu.getPreferredCanvasFormat() : null
+  out.wgslFeatures = navigator.gpu.wgslLanguageFeatures ? Array.from(navigator.gpu.wgslLanguageFeatures) : null
+  const adapter = await navigator.gpu.requestAdapter()
+  if (!adapter) return { ...out, adapter: null }
+  out.adapter = {
+    info: readGpuInfo(adapter.info),
+    limits: readGpuLimits(adapter.limits),
+    features: Array.from(adapter.features),
+  }
+  out.fallbackAdapter = await safe(async () => {
+    const fallback = await navigator.gpu.requestAdapter({ forceFallbackAdapter: true })
+    if (!fallback) return null
+    return {
+      info: readGpuInfo(fallback.info),
+      limits: readGpuLimits(fallback.limits),
+      features: Array.from(fallback.features),
+    }
+  })
+  out.device = await safe(async () => {
+    const device = await adapter.requestDevice()
+    const result = {
+      limits: readGpuLimits(device.limits),
+      features: Array.from(device.features),
+    }
+    device.destroy()
+    return result
+  })
+  return out
+}
+
+async function collectWebrtc() {
+  if (!window.RTCPeerConnection) return null
+  const out = {}
+  out.capabilities = {}
+  for (const kind of ['audio', 'video']) {
+    try {
+      const caps = RTCRtpSender.getCapabilities(kind)
+      out.capabilities[kind] = normalize({ codecs: caps.codecs, headerExtensions: caps.headerExtensions })
+    } catch (error) {
+      out.capabilities[kind] = { error: errorText(error) }
+    }
+  }
+  out.offer = await safe(async () => {
+    const pc = new RTCPeerConnection()
+    try {
+      pc.addTransceiver('audio', { direction: 'recvonly' })
+      pc.addTransceiver('video', { direction: 'recvonly' })
+      pc.createDataChannel('x')
+      const offer = await pc.createOffer()
+      await pc.setLocalDescription(offer)
+      return pc.localDescription.sdp
+    } finally {
+      pc.close()
+    }
+  })
+  return out
+}
+
+async function collectKeyboard() {
+  if (!navigator.keyboard || !navigator.keyboard.getLayoutMap) return null
+  const map = await navigator.keyboard.getLayoutMap()
+  return Array.from(map.entries())
+}
+
+function collectPlugins() {
+  const plugins = Array.from(navigator.plugins || []).map((p) => ({ name: p.name, filename: p.filename, description: p.description }))
+  const mimeTypes = Array.from(navigator.mimeTypes || []).map((m) => ({ type: m.type, suffixes: m.suffixes, description: m.description, enabledPlugin: m.enabledPlugin ? m.enabledPlugin.name : null }))
+  return { plugins, mimeTypes }
+}
+
+async function collect() {
+  const out = {
+    meta: {
+      collectedAt: new Date().toISOString(),
+      href: location.href,
+      origin: location.origin,
+      secureContext: isSecureContext,
+      crossOriginIsolated,
+      dpr: devicePixelRatio,
+    },
+  }
+  out.navigator = await safe(collectNavigator)
+  out.uaData = await safe(collectUaData)
+  out.screen = await safe(collectScreen)
+  out.window = await safe(collectWindow)
+  out.intl = await safe(collectIntl)
+  out.mediaFeatures = await safe(collectMediaFeatures)
+  out.webgl = await safe(collectWebgl)
+  out.canvas = await safe(collectCanvas)
+  out.fonts = await safe(collectFonts)
+  out.audio = await safe(collectAudio)
+  out.battery = await safe(collectBattery)
+  out.connection = await safe(collectConnection)
+  out.storage = await safe(collectStorage)
+  out.performance = await safe(collectPerformance)
+  out.voices = await safe(collectVoices)
+  out.mediaDevices = await safe(collectMediaDevices)
+  out.permissions = await safe(collectPermissions)
+  out.mediaSupport = await safe(collectMediaSupport)
+  out.decodingInfo = await safe(collectDecodingInfo)
+  out.webgpu = await safe(collectWebGpu)
+  out.webrtc = await safe(collectWebrtc)
+  out.keyboard = await safe(collectKeyboard)
+  out.plugins = await safe(collectPlugins)
+  return out
+}
+
+;(async () => {
+  statusEl.textContent = '正在採集...'
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  for (let i = 0; i < 10 && window.innerWidth === 0; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+  const data = await collect()
+  const body = JSON.stringify(data)
+  let sent = false
+  for (let attempt = 1; attempt <= 3 && !sent; attempt++) {
+    try {
+      const response = await fetch('/collect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+      const result = await response.json()
+      if (!result.ok) throw new Error(result.error || 'collect rejected')
+      sent = true
+      statusEl.textContent = `採集完成（${body.length} bytes），可以回到電腦了。`
+      console.log('collector done', body.length)
+    } catch (error) {
+      statusEl.textContent = `上傳失敗（第 ${attempt} 次）：${errorText(error)}`
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+    }
+  }
+  if (!sent) console.error('collector upload failed')
+})()
+</script>
+</body>
+</html>

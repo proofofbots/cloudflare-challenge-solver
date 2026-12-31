@@ -357,14 +357,10 @@ pub fn start(allowed: Vec<String>, proxy: Option<String>, client: Option<wreq::C
   sender
 }
 
-pub const TLS_PROFILE: &str = "Chrome 149 (BoringSSL)";
+pub const TLS_PROFILE: &str = "Chrome 159 (BoringSSL)";
 
 fn chrome_emulation() -> wreq::Emulation {
-  use wreq::IntoEmulation;
-  let mut emulation = wreq_util::Emulation::Chrome149.into_emulation();
-  emulation.headers.clear();
-  emulation.orig_headers = wreq::header::OrigHeaderMap::new();
-  emulation
+  crate::chrome159::emulation()
 }
 
 async fn perform(client: &wreq::Client, profile: &Profile, jar: &Arc<Mutex<Jar>>, allowed: &[String], request: Request) -> Result<Response, String> {
@@ -385,7 +381,7 @@ async fn perform(client: &wreq::Client, profile: &Profile, jar: &Arc<Mutex<Jar>>
     eprintln!("         {} {} headers {:?}", request.method, &request.url[..request.url.len().min(80)], headers.iter().map(|(name, value)| format!("{name}={}", &value[..value.len().min(40)])).collect::<Vec<_>>());
   }
   let method = wreq::Method::from_bytes(request.method.as_bytes()).map_err(|error| error.to_string())?;
-  let mut builder = client.request(method, url.as_str()).version(wreq::Version::HTTP_2);
+  let mut builder = client.request(method, url.as_str());
   let mut map = wreq::header::HeaderMap::new();
   let mut order = wreq::header::OrigHeaderMap::new();
   for (name, value) in &headers {
@@ -472,7 +468,7 @@ pub fn send_exact(url: &str, method: &str, headers: &[(String, String)], body: O
       order.insert(name.clone());
       map.append(name, value);
     }
-    let mut request = client.request(method, url.as_str()).version(wreq::Version::HTTP_2).headers(map).orig_headers(order);
+    let mut request = client.request(method, url.as_str()).headers(map).orig_headers(order);
     if let Some(body) = body {
       request = request.body(body);
     }

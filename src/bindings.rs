@@ -920,30 +920,33 @@ fn chrome_object<'s>(scope: &mut v8::PinScope<'s, '_>) -> v8::Local<'s, v8::Obje
       object.set(scope, key.into(), function.into());
     }
   }
-  let app = v8::Object::new(scope);
-  let installed_key = v8_str(scope, "isInstalled");
-  let installed = v8::Boolean::new(scope, false);
-  app.set(scope, installed_key.into(), installed.into());
-  for name in ["getDetails", "getIsInstalled", "installState", "runningState"] {
-    let template = v8::FunctionTemplate::builder(chrome_noop).length(0).constructor_behavior(v8::ConstructorBehavior::Throw).build(scope);
-    template.set_class_name(v8_str(scope, name));
-    if let Some(function) = template.get_function(scope) {
-      let key = v8_str(scope, name);
-      app.set(scope, key.into(), function.into());
+  let android = crate::machine::profile().and_then(|profile| profile["userAgent"].as_str()).is_some_and(|user_agent| user_agent.contains("Android"));
+  if !android {
+    let app = v8::Object::new(scope);
+    let installed_key = v8_str(scope, "isInstalled");
+    let installed = v8::Boolean::new(scope, false);
+    app.set(scope, installed_key.into(), installed.into());
+    for name in ["getDetails", "getIsInstalled", "installState", "runningState"] {
+      let template = v8::FunctionTemplate::builder(chrome_noop).length(0).constructor_behavior(v8::ConstructorBehavior::Throw).build(scope);
+      template.set_class_name(v8_str(scope, name));
+      if let Some(function) = template.get_function(scope) {
+        let key = v8_str(scope, name);
+        app.set(scope, key.into(), function.into());
+      }
     }
-  }
-  for (group, values) in [("InstallState", [("DISABLED", "disabled"), ("INSTALLED", "installed"), ("NOT_INSTALLED", "not_installed")].as_slice()), ("RunningState", [("CANNOT_RUN", "cannot_run"), ("READY_TO_RUN", "ready_to_run"), ("RUNNING", "running")].as_slice())] {
-    let inner = v8::Object::new(scope);
-    for (key, value) in values {
-      let key = v8_str(scope, key);
-      let value = v8_str(scope, value);
-      inner.set(scope, key.into(), value.into());
+    for (group, values) in [("InstallState", [("DISABLED", "disabled"), ("INSTALLED", "installed"), ("NOT_INSTALLED", "not_installed")].as_slice()), ("RunningState", [("CANNOT_RUN", "cannot_run"), ("READY_TO_RUN", "ready_to_run"), ("RUNNING", "running")].as_slice())] {
+      let inner = v8::Object::new(scope);
+      for (key, value) in values {
+        let key = v8_str(scope, key);
+        let value = v8_str(scope, value);
+        inner.set(scope, key.into(), value.into());
+      }
+      let group_key = v8_str(scope, group);
+      app.set(scope, group_key.into(), inner.into());
     }
-    let group_key = v8_str(scope, group);
-    app.set(scope, group_key.into(), inner.into());
+    let app_key = v8_str(scope, "app");
+    object.set(scope, app_key.into(), app.into());
   }
-  let app_key = v8_str(scope, "app");
-  object.set(scope, app_key.into(), app.into());
   object
 }
 

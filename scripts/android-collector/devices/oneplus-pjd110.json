@@ -1,0 +1,23 @@
+{
+  "name": "oneplus-pjd110",
+  "shapePatch": "android-shape-patch-pjd110.json",
+  "canvasPatch": "android-canvas-patch-pjd110.json",
+  "screen": {
+    "availTop": 0,
+    "availLeft": 0
+  },
+  "fonts": {
+    "local": [
+      "Droid Sans Mono",
+      "Noto Color Emoji",
+      "Noto Serif"
+    ],
+    "monospaceAdvance": 0.6021
+  },
+  "computedFixes": {
+    "font": "16px \"Times New Roman\"",
+    "fontFamily": "\"Times New Roman\"",
+    "outline": "rgb(0, 0, 0) none 3px",
+    "webkitTapHighlightColor": "rgba(51, 181, 229, 0.4)"
+  }
+}
